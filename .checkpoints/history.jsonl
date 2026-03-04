@@ -1,0 +1,8 @@
+{"agent": "requirements", "saved_at": "2026-03-01T22:47:09.517703", "total_cost_usd": 0.0}
+{"agent": "requirements", "saved_at": "2026-03-01T23:01:30.231709", "total_cost_usd": 0.0}
+{"agent": "design", "saved_at": "2026-03-01T23:14:03.373357", "total_cost_usd": 0.028275}
+{"agent": "architecture", "saved_at": "2026-03-01T23:24:43.255045", "total_cost_usd": 0.140652}
+{"agent": "requirements", "saved_at": "2026-03-02T20:38:28.539226", "total_cost_usd": 0.140652}
+{"agent": "design", "saved_at": "2026-03-02T20:42:05.604961", "total_cost_usd": 0.167892}
+{"agent": "architecture", "saved_at": "2026-03-02T20:45:42.323324", "total_cost_usd": 0.287022}
+{"agent": "architecture", "saved_at": "2026-03-03T19:13:41.432142", "total_cost_usd": 0.287022}

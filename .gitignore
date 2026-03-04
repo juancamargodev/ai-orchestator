@@ -1,1 +1,11 @@
 venv/
+output/
+designs/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+claude.md
+.env
+
+

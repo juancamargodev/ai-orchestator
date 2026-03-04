@@ -1,24 +1,67 @@
 from langgraph.graph import StateGraph, END
 
-from contracts.state_contract import State, BootstrapStatus, ReviewStatus, ComplianceStatus
+from contracts.state_contract import State, BootstrapStatus
 from agents.requirements import requirements_agent
 from agents.design import design_agent
 from agents.architecture import architecture_agent
 from agents.scrum import scrum_agent
 from agents.spec import spec_agent
-from agents.dev import dev_agent
-from agents.review import review_agent
-from agents.sdlc import sdlc_agent
+
+
+def _already_done(agent: str, state: State) -> bool:
+    """Detecta si un agente ya fue completado en una sesión anterior (checkpoint)."""
+    if agent == "requirements":
+        return bool(state.requirements.valid and state.requirements.functional)
+    if agent == "design":
+        return bool(state.design.completed and state.design.flows)
+    if agent == "architecture":
+        return bool(state.architecture.completed and state.architecture.style)
+    if agent == "scrum":
+        return bool(state.scrum.approved and state.scrum.epics)
+    if agent == "spec":
+        return bool(state.spec.ready and state.spec.open_spec_files)
+    return False
+
+
+# Nodos proxy — saltan directo al siguiente si ya fueron completados
+def requirements_node(state: State) -> dict:
+    if _already_done("requirements", state):
+        print("   ⏭️  requirements ya completado — saltando")
+        return {"human_approved": True, "last_reviewed_agent": "requirements"}
+    return requirements_agent(state)
+
+
+def design_node(state: State) -> dict:
+    if _already_done("design", state):
+        print("   ⏭️  design ya completado — saltando")
+        return {"human_approved": True, "last_reviewed_agent": "design"}
+    return design_agent(state)
+
+
+def architecture_node(state: State) -> dict:
+    if _already_done("architecture", state):
+        print("   ⏭️  architecture ya completado — saltando")
+        return {"human_approved": True, "last_reviewed_agent": "architecture"}
+    return architecture_agent(state)
+
+
+def scrum_node(state: State) -> dict:
+    if _already_done("scrum", state):
+        print("   ⏭️  scrum ya completado — saltando")
+        return {"human_approved": True, "last_reviewed_agent": "scrum"}
+    return scrum_agent(state)
+
+
+def spec_node(state: State) -> dict:
+    if _already_done("spec", state):
+        print("   ⏭️  spec ya completado — saltando")
+        return {"human_approved": True, "last_reviewed_agent": "spec"}
+    return spec_agent(state)
 
 
 # ─── ROUTING ───────────────────────────────────────────
 
 def route_requirements(state: State) -> str:
-    # Si ya fue completado (cargado desde checkpoint), saltar al siguiente
-    if state.requirements.valid and state.requirements.functional:
-        if not state.human_approved and state.last_reviewed_agent != "requirements":
-            pass  # primera vez, dejar pasar
-        return "design"
     if not state.human_approved:
         return "requirements"
     if state.requirements.valid:
@@ -26,22 +69,16 @@ def route_requirements(state: State) -> str:
     return END
 
 def route_design(state: State) -> str:
-    if state.design.completed and state.design.flows:
-        return "architecture"
     if not state.human_approved:
         return "design"
     return "architecture"
 
 def route_architecture(state: State) -> str:
-    if state.architecture.completed and state.architecture.style:
-        return "scrum"
     if not state.human_approved:
         return "architecture"
     return "scrum"
 
 def route_scrum(state: State) -> str:
-    if state.scrum.approved and state.scrum.epics:
-        return "spec"
     if not state.human_approved:
         return "scrum"
     if state.scrum.approved:
@@ -49,52 +86,20 @@ def route_scrum(state: State) -> str:
     return END
 
 def route_spec(state: State) -> str:
-    if state.spec.ready and state.bootstrap.status == BootstrapStatus.APPROVED:
-        return "dev"
     if not state.human_approved:
         return "spec"
-    if state.bootstrap.status == BootstrapStatus.APPROVED:
-        return "dev"
     return END
-
-def route_dev(state: State) -> str:
-    if not state.human_approved:
-        return "dev"
-    return "review"
-
-def route_review(state: State) -> str:
-    if not state.human_approved:
-        return "review"
-    if state.review.status == ReviewStatus.APPROVED:
-        return "sdlc"
-    if state.iteration_count >= state.max_iterations:
-        print(f"⚠️  Límite de iteraciones ({state.max_iterations}). Terminando.")
-        return END
-    return "dev"
-
-def route_sdlc(state: State) -> str:
-    if not state.human_approved:
-        return "sdlc"
-    if state.sdlc.status == ComplianceStatus.OK:
-        return END
-    if state.iteration_count >= state.max_iterations:
-        print(f"⚠️  Límite de iteraciones ({state.max_iterations}). Terminando.")
-        return END
-    return "spec"
 
 
 # ─── GRAFO ─────────────────────────────────────────────
 
 graph = StateGraph(State)
 
-graph.add_node("requirements", requirements_agent)
-graph.add_node("design", design_agent)
-graph.add_node("architecture", architecture_agent)
-graph.add_node("scrum", scrum_agent)
-graph.add_node("spec", spec_agent)
-graph.add_node("dev", dev_agent)
-graph.add_node("review", review_agent)
-graph.add_node("sdlc", sdlc_agent)
+graph.add_node("requirements", requirements_node)
+graph.add_node("design", design_node)
+graph.add_node("architecture", architecture_node)
+graph.add_node("scrum", scrum_node)
+graph.add_node("spec", spec_node)
 
 graph.set_entry_point("requirements")
 
@@ -111,15 +116,6 @@ graph.add_conditional_edges("scrum", route_scrum,
     {"spec": "spec", "scrum": "scrum", END: END})
 
 graph.add_conditional_edges("spec", route_spec,
-    {"dev": "dev", "spec": "spec", END: END})
-
-graph.add_conditional_edges("dev", route_dev,
-    {"review": "review", "dev": "dev"})
-
-graph.add_conditional_edges("review", route_review,
-    {"sdlc": "sdlc", "dev": "dev", "review": "review", END: END})
-
-graph.add_conditional_edges("sdlc", route_sdlc,
-    {END: END, "spec": "spec", "sdlc": "sdlc"})
+    {"spec": "spec", END: END})
 
 workflow = graph.compile()

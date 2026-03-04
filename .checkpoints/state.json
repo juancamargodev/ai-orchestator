@@ -1,0 +1,620 @@
+{
+  "meeting": {
+    "notes": "\n        El cliente quiere una aplicación web para gestionar inventario de una tienda.\n        Necesidades principales:\n        - Registrar productos con nombre, precio, cantidad y categoría\n        - Ver el inventario con filtros por categoría y búsqueda por nombre\n        - Recibir alertas cuando un producto baje de stock mínimo\n        - Exportar el inventario a Excel\n        - Acceso con usuario y contraseña (solo admin por ahora)\n        Restricciones:\n        - Presupuesto limitado, preferir tecnologías open source\n        - Debe funcionar en navegador, sin app móvil por ahora\n        - El equipo solo conoce Python y JavaScript\n        ",
+    "attachments": []
+  },
+  "requirements": {
+    "functional": [
+      "[RF-01] Registrar productos en el inventario con atributos: nombre, precio, cantidad y categoría",
+      "[RF-02] Visualizar el inventario completo con capacidad de filtrar por categoría y buscar por nombre de producto",
+      "[RF-03] Generar alertas cuando la cantidad de un producto cae por debajo del stock mínimo configurado",
+      "[RF-04] Exportar el inventario completo o filtrado a formato Excel",
+      "[RF-05] Autenticar usuarios con credenciales (usuario y contraseña) para acceso exclusivo de administrador"
+    ],
+    "non_functional": [
+      "[RNF-01][usabilidad] La interfaz debe ser accesible y funcional en navegadores web modernos (Chrome, Firefox, Safari, Edge) sin requerir plugins adicionales",
+      "[RNF-02][seguridad] Las contraseñas deben almacenarse de forma segura utilizando hash criptográfico (ej: bcrypt, PBKDF2) y no en texto plano",
+      "[RNF-03][rendimiento] El tiempo de carga inicial de la aplicación no debe exceder 3 segundos en conexión estándar (3G)",
+      "[RNF-04][escalabilidad] La aplicación debe soportar al menos 1000 productos en el inventario sin degradación significativa de rendimiento",
+      "[RNF-05][disponibilidad] Preferir tecnologías open source para minimizar costos de licenciamiento"
+    ],
+    "constraints": [
+      "Presupuesto limitado: utilizar únicamente tecnologías open source",
+      "Stack tecnológico restringido: el equipo solo domina Python y JavaScript",
+      "Plataforma: aplicación web únicamente, sin aplicación móvil nativa en esta fase",
+      "Usuarios: acceso exclusivo para administrador en esta versión"
+    ],
+    "assumptions": [
+      "Se asume que existe una base de datos disponible para almacenar productos y credenciales de usuario",
+      "Se asume que el cliente tiene acceso a un servidor o hosting para desplegar la aplicación web",
+      "Se asume que el stock mínimo será configurable por producto y será definido durante el registro",
+      "Se asume que solo existe un rol de usuario (administrador) en esta fase del proyecto"
+    ],
+    "out_of_scope": [
+      "Aplicación móvil nativa (iOS/Android)",
+      "Gestión de múltiples usuarios con roles diferenciados (vendedor, gerente, etc.)",
+      "Integración con sistemas de punto de venta (POS) externos",
+      "Reportes avanzados o análisis de datos históricos",
+      "Sincronización con proveedores o sistemas de compra",
+      "Notificaciones por email o SMS",
+      "Auditoría detallada de cambios en el inventario",
+      "Gestión de devoluciones o ajustes de inventario"
+    ],
+    "functional_rich": [
+      {
+        "id": "RF-01",
+        "description": "Registrar productos en el inventario con atributos: nombre, precio, cantidad y categoría",
+        "acceptance_criteria": [
+          "Dado un usuario administrador autenticado, Cuando completa el formulario de registro con nombre, precio, cantidad y categoría válidos, Entonces el producto se almacena en la base de datos y aparece en el listado de inventario",
+          "Dado un formulario de registro incompleto, Cuando intenta guardar sin llenar todos los campos obligatorios, Entonces se muestra un mensaje de error indicando los campos faltantes",
+          "Dado un producto con nombre duplicado, Cuando intenta registrarlo, Entonces el sistema valida y permite o rechaza según la política de duplicados definida"
+        ]
+      },
+      {
+        "id": "RF-02",
+        "description": "Visualizar el inventario completo con capacidad de filtrar por categoría y buscar por nombre de producto",
+        "acceptance_criteria": [
+          "Dado el inventario con múltiples productos, Cuando accede a la vista de inventario, Entonces se muestran todos los productos con sus atributos (nombre, precio, cantidad, categoría)",
+          "Dado un filtro de categoría seleccionado, Cuando aplica el filtro, Entonces solo se muestran productos de esa categoría",
+          "Dado un término de búsqueda en el campo de nombre, Cuando ejecuta la búsqueda, Entonces se muestran solo los productos cuyo nombre coincide parcialmente con el término"
+        ]
+      },
+      {
+        "id": "RF-03",
+        "description": "Generar alertas cuando la cantidad de un producto cae por debajo del stock mínimo configurado",
+        "acceptance_criteria": [
+          "Dado un producto con stock mínimo definido, Cuando la cantidad disponible es menor al mínimo, Entonces se genera una alerta visible en la interfaz",
+          "Dado una alerta activa, Cuando el usuario visualiza el inventario, Entonces la alerta se muestra de forma destacada (color, icono o indicador visual)",
+          "Dado un producto con stock mínimo, Cuando se actualiza la cantidad y cae por debajo del mínimo, Entonces se registra el evento de alerta con timestamp"
+        ]
+      },
+      {
+        "id": "RF-04",
+        "description": "Exportar el inventario completo o filtrado a formato Excel",
+        "acceptance_criteria": [
+          "Dado el inventario visible en pantalla, Cuando selecciona la opción de exportar, Entonces se descarga un archivo Excel con todos los productos y sus atributos",
+          "Dado filtros aplicados en la vista, Cuando exporta, Entonces el archivo Excel contiene solo los productos que cumplen los criterios de filtrado",
+          "Dado un archivo Excel exportado, Cuando se abre en una aplicación de hojas de cálculo, Entonces los datos están correctamente formateados con encabezados y sin corrupción"
+        ]
+      },
+      {
+        "id": "RF-05",
+        "description": "Autenticar usuarios con credenciales (usuario y contraseña) para acceso exclusivo de administrador",
+        "acceptance_criteria": [
+          "Dado un usuario no autenticado, Cuando intenta acceder a la aplicación, Entonces se redirige a la pantalla de login",
+          "Dado credenciales válidas de administrador, Cuando inicia sesión, Entonces se autentica correctamente y accede a la aplicación",
+          "Dado credenciales inválidas, Cuando intenta iniciar sesión, Entonces se muestra un mensaje de error sin revelar si el usuario existe",
+          "Dado un usuario autenticado, Cuando selecciona cerrar sesión, Entonces se cierra la sesión y se redirige al login"
+        ]
+      }
+    ],
+    "non_functional_rich": [
+      {
+        "id": "RNF-01",
+        "category": "usabilidad",
+        "description": "La interfaz debe ser accesible y funcional en navegadores web modernos (Chrome, Firefox, Safari, Edge) sin requerir plugins adicionales"
+      },
+      {
+        "id": "RNF-02",
+        "category": "seguridad",
+        "description": "Las contraseñas deben almacenarse de forma segura utilizando hash criptográfico (ej: bcrypt, PBKDF2) y no en texto plano"
+      },
+      {
+        "id": "RNF-03",
+        "category": "rendimiento",
+        "description": "El tiempo de carga inicial de la aplicación no debe exceder 3 segundos en conexión estándar (3G)"
+      },
+      {
+        "id": "RNF-04",
+        "category": "escalabilidad",
+        "description": "La aplicación debe soportar al menos 1000 productos en el inventario sin degradación significativa de rendimiento"
+      },
+      {
+        "id": "RNF-05",
+        "category": "disponibilidad",
+        "description": "Preferir tecnologías open source para minimizar costos de licenciamiento"
+      }
+    ],
+    "valid": true
+  },
+  "design": {
+    "flows": [
+      "[FLOW-01][RF-05] Autenticación de Administrador: Usuario accede a la URL raíz de la aplicación → Sistema detecta que no hay sesión activa y redirige a pantalla de login → Usuario ingresa credenciales (usuario y contraseña) en formulario → Usuario hace clic en botón Ingresar → Sistema valida credenciales contra base de datos → Si válidas, crea sesión y redirige a Dashboard; si inválidas, muestra error",
+      "[FLOW-02][RF-01] Registrar Nuevo Producto: Administrador en Dashboard hace clic en botón Agregar Producto → Sistema abre modal o pantalla de formulario de registro → Usuario completa campos: nombre, precio, cantidad, categoría y stock mínimo → Usuario hace clic en Guardar → Sistema valida que todos los campos sean válidos y únicos (nombre no duplicado) → Producto se registra en inventario y modal se cierra con confirmación visual",
+      "[FLOW-03][RF-02] Visualizar y Filtrar Inventario: Administrador accede a Dashboard después de autenticarse → Sistema carga y muestra tabla completa de inventario con todos los productos → Usuario puede usar barra de búsqueda para filtrar por nombre de producto → Usuario puede usar dropdown de categorías para filtrar por categoría específica → Sistema actualiza tabla en tiempo real mostrando solo productos que coinciden → Usuario puede hacer clic en un producto para ver detalles o editar",
+      "[FLOW-04][RF-03] Gestión de Alertas de Stock Mínimo: Sistema ejecuta validación periódica comparando cantidad actual vs stock mínimo → Si cantidad < stock mínimo, sistema marca producto como en alerta → Administrador ve indicador visual (badge rojo) en tabla de inventario → Usuario puede hacer clic en badge para ver detalles del producto en alerta → Sistema muestra modal con información: producto, cantidad actual, stock mínimo recomendado → Usuario puede actualizar cantidad o cerrar alerta",
+      "[FLOW-05][RF-04] Exportar Inventario a Excel: Administrador en Dashboard hace clic en botón Exportar → Sistema presenta opciones: Exportar Todo o Exportar Filtrado → Usuario selecciona opción deseada → Si Exportar Filtrado, sistema usa filtros actuales (búsqueda y categoría) → Sistema genera archivo Excel con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo → Navegador descarga archivo con nombre timestamp (ej: inventario_2024-01-15.xlsx)",
+      "[FLOW-06][RF-01] Editar Producto Existente: Administrador en tabla de inventario hace clic en un producto → Sistema abre modal de edición con campos pre-llenados → Usuario modifica campos deseados (nombre, precio, cantidad, categoría, stock mínimo) → Usuario hace clic en Guardar Cambios → Sistema valida cambios y actualiza producto en base de datos → Modal se cierra y tabla se actualiza reflejando cambios",
+      "[FLOW-07][RF-02] Cerrar Sesión: Administrador hace clic en menú de usuario (esquina superior derecha) → Sistema muestra opción Cerrar Sesión → Usuario confirma acción → Sistema destruye sesión y redirige a pantalla de login → Mensaje de confirmación: Sesión cerrada correctamente",
+      "[FLOW-08][RF-03] Configurar Stock Mínimo por Producto: Durante registro de producto (FLOW-02) o edición (FLOW-06), usuario ingresa valor de stock mínimo → Campo Stock Mínimo es obligatorio con validación: número positivo o cero → Sistema almacena valor en base de datos asociado al producto → En Dashboard, sistema usa este valor para comparar con cantidad actual → Usuario puede editar stock mínimo en cualquier momento desde modal de edición"
+    ],
+    "states": [
+      "[SCR-01] Pantalla de Login: Autenticar administrador con credenciales para acceso exclusivo a la aplicación",
+      "[SCR-02] Dashboard Principal: Mostrar inventario completo con opciones de filtrado, búsqueda, alertas y acciones de gestión",
+      "[SCR-03] Modal de Registro/Edición de Producto: Permitir crear o editar productos con validación de campos obligatorios",
+      "[SCR-04] Modal de Alerta de Stock Mínimo: Mostrar detalles de productos con stock por debajo del mínimo configurado",
+      "[SCR-05] Modal de Exportación: Permitir seleccionar opciones de exportación del inventario a Excel",
+      "[SCR-06] Menú de Usuario: Proporcionar acceso rápido a opciones de usuario y cierre de sesión"
+    ],
+    "wireframes": [
+      "Pantalla centrada en viewport. Header con logo/título (altura 60px, fondo gris claro). Body con contenedor blanco centrado (ancho máx 400px) con padding 40px. Dentro: título Iniciar Sesión (h2), campo Usuario (ancho 100%, altura 40px, margin-bottom 16px), campo Contraseña (ancho 100%, altura 40px, margin-bottom 24px), botón Ingresar (ancho 100%, altura 44px, fondo azul primario). Debajo: área para mensaje de error (altura 40px, color rojo, inicialmente oculta). Footer con texto copyright (altura 40px, fondo gris claro, texto centrado).",
+      "Header fijo (altura 70px, fondo azul oscuro, color blanco): logo/título a la izquierda, menú de usuario a la derecha. Body con padding 20px. Sección de controles (altura 80px): barra de búsqueda (ancho 40%, altura 40px), dropdown categoría (ancho 25%, altura 40px), botón Agregar Producto (ancho 15%, altura 40px), botón Exportar (ancho 15%, altura 40px). Indicador de alertas (badge rojo, posicionado arriba del botón Exportar). Tabla de inventario (ancho 100%, filas con altura 50px): encabezados en gris claro, filas alternadas blanco/gris muy claro. Columnas: Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10% con ícono editar). Filas con alerta tienen fondo amarillo claro y ícono de alerta rojo.",
+      "Modal centrado en viewport (ancho 500px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Agregar Producto o Editar Producto (h3). Body modal (padding 24px): campos apilados verticalmente con margin-bottom 16px. Campo Nombre (ancho 100%, altura 40px, placeholder gris). Campo Precio (ancho 48%, altura 40px, inline con Campo Cantidad). Campo Cantidad (ancho 48%, altura 40px, inline con Campo Precio). Dropdown Categoría (ancho 100%, altura 40px). Campo Stock Mínimo (ancho 100%, altura 40px). Área de error (altura 30px, color rojo, inicialmente oculta). Footer modal (altura 60px, borde superior gris, padding 16px): botón Guardar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+      "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior rojo): título Alerta de Stock Bajo (h3, color rojo). Body modal (padding 24px): nombre producto (h4, color rojo, margin-bottom 16px). Fila: etiqueta Cantidad Actual (gris) + número en rojo (tamaño grande). Fila: etiqueta Stock Mínimo (gris) + número en gris. Fila: etiqueta Diferencia (gris) + número en rojo (X unidades faltantes). Campo Actualizar Cantidad (ancho 100%, altura 40px, margin-top 24px, inicialmente deshabilitado). Footer modal (altura 60px, borde superior gris, padding 16px): botón Actualizar Cantidad (ancho 45%, altura 40px, fondo naranja, inicialmente deshabilitado), botón Cerrar (ancho 45%, altura 40px, fondo gris).",
+      "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Exportar Inventario (h3). Body modal (padding 24px): radio button Exportar Todo (seleccionado por defecto) + texto explicativo (gris, tamaño pequeño). Radio button Exportar Filtrado (solo si hay filtros activos) + texto explicativo (gris, tamaño pequeño). Separador visual (línea gris, margin 16px 0). Texto informativo: Formato: Excel (.xlsx) con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo. Footer modal (altura 60px, borde superior gris, padding 16px): botón Descargar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+      "Menú desplegable posicionado en esquina superior derecha (ancho 200px, fondo blanco, border-radius 4px, box-shadow). Contenedor con padding 12px. Fila: ícono usuario + nombre usuario (texto gris, tamaño pequeño). Separador visual (línea gris, margin 8px 0). Opción Cerrar Sesión (altura 40px, padding 8px, ícono logout + texto, hover: fondo gris claro)."
+    ],
+    "prototype_links": [],
+    "decisions": [
+      "Autenticación basada en sesión con credenciales usuario/contraseña — Cumple RF-05 con enfoque simple y seguro. Sesiones en servidor evitan exposición de credenciales en cliente. Adecuado para un único rol (administrador) en esta fase.",
+      "Tabla como componente principal para visualizar inventario en lugar de tarjetas — Permite comparación rápida de múltiples atributos (precio, cantidad, categoría) en una sola vista. Facilita identificación de alertas de stock. Escalable a 1000+ productos sin degradación visual.",
+      "Alertas de stock mínimo como indicadores visuales en tabla (badge + fila resaltada) en lugar de notificaciones push — Aplicación web sin capacidad de notificaciones push nativas. Indicadores visuales en tabla son suficientes para administrador que accede regularmente. Cumple RNF-01 (accesibilidad web).",
+      "Exportación a Excel como descarga directa sin vista previa — Flujo rápido y directo. Usuario puede abrir archivo descargado en su aplicación de preferencia. Cumple RF-04 sin complejidad adicional de vista previa.",
+      "Modal para registro/edición de productos en lugar de página separada — Mantiene contexto del inventario visible. Flujo más rápido para crear/editar múltiples productos. Reduce navegación innecesaria.",
+      "Stock mínimo como campo obligatorio durante registro de producto — Asegura que todos los productos tengan configuración de alerta desde el inicio. Evita productos sin alertas por olvido. Cumple supuesto de configurabilidad por producto."
+    ],
+    "flows_rich": [
+      {
+        "id": "FLOW-01",
+        "rf_ref": "RF-05",
+        "name": "Autenticación de Administrador",
+        "steps": [
+          "Usuario accede a la URL raíz de la aplicación",
+          "Sistema detecta que no hay sesión activa y redirige a pantalla de login",
+          "Usuario ingresa credenciales (usuario y contraseña) en formulario",
+          "Usuario hace clic en botón Ingresar",
+          "Sistema valida credenciales contra base de datos",
+          "Si válidas, crea sesión y redirige a Dashboard; si inválidas, muestra error"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Credenciales inválidas: mostrar mensaje de error sin revelar si usuario existe",
+          "Campo vacío: validación en cliente antes de enviar",
+          "Sesión expirada: redirigir a login con mensaje informativo"
+        ]
+      },
+      {
+        "id": "FLOW-02",
+        "rf_ref": "RF-01",
+        "name": "Registrar Nuevo Producto",
+        "steps": [
+          "Administrador en Dashboard hace clic en botón Agregar Producto",
+          "Sistema abre modal o pantalla de formulario de registro",
+          "Usuario completa campos: nombre, precio, cantidad, categoría y stock mínimo",
+          "Usuario hace clic en Guardar",
+          "Sistema valida que todos los campos sean válidos y únicos (nombre no duplicado)",
+          "Producto se registra en inventario y modal se cierra con confirmación visual"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Nombre de producto duplicado: mostrar error y sugerir edición",
+          "Precio o cantidad negativa: validar en cliente y servidor",
+          "Categoría no existe: permitir crear nueva categoría en el mismo flujo"
+        ]
+      },
+      {
+        "id": "FLOW-03",
+        "rf_ref": "RF-02",
+        "name": "Visualizar y Filtrar Inventario",
+        "steps": [
+          "Administrador accede a Dashboard después de autenticarse",
+          "Sistema carga y muestra tabla completa de inventario con todos los productos",
+          "Usuario puede usar barra de búsqueda para filtrar por nombre de producto",
+          "Usuario puede usar dropdown de categorías para filtrar por categoría específica",
+          "Sistema actualiza tabla en tiempo real mostrando solo productos que coinciden",
+          "Usuario puede hacer clic en un producto para ver detalles o editar"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Inventario vacío: mostrar mensaje Ningún producto registrado con botón para agregar",
+          "Búsqueda sin resultados: mostrar No se encontraron productos",
+          "Filtros combinados: aplicar AND lógico entre búsqueda y categoría"
+        ]
+      },
+      {
+        "id": "FLOW-04",
+        "rf_ref": "RF-03",
+        "name": "Gestión de Alertas de Stock Mínimo",
+        "steps": [
+          "Sistema ejecuta validación periódica comparando cantidad actual vs stock mínimo",
+          "Si cantidad < stock mínimo, sistema marca producto como en alerta",
+          "Administrador ve indicador visual (badge rojo) en tabla de inventario",
+          "Usuario puede hacer clic en badge para ver detalles del producto en alerta",
+          "Sistema muestra modal con información: producto, cantidad actual, stock mínimo recomendado",
+          "Usuario puede actualizar cantidad o cerrar alerta"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Múltiples productos en alerta: mostrar contador en header y listar todos",
+          "Stock mínimo = 0: no generar alerta",
+          "Producto sin stock mínimo configurado: no incluir en validación"
+        ]
+      },
+      {
+        "id": "FLOW-05",
+        "rf_ref": "RF-04",
+        "name": "Exportar Inventario a Excel",
+        "steps": [
+          "Administrador en Dashboard hace clic en botón Exportar",
+          "Sistema presenta opciones: Exportar Todo o Exportar Filtrado",
+          "Usuario selecciona opción deseada",
+          "Si Exportar Filtrado, sistema usa filtros actuales (búsqueda y categoría)",
+          "Sistema genera archivo Excel con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo",
+          "Navegador descarga archivo con nombre timestamp (ej: inventario_2024-01-15.xlsx)"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Inventario vacío: mostrar mensaje No hay datos para exportar",
+          "Filtros activos: incluir nota en Excel indicando que es exportación filtrada",
+          "Caracteres especiales en nombres: asegurar codificación UTF-8 correcta"
+        ]
+      },
+      {
+        "id": "FLOW-06",
+        "rf_ref": "RF-01",
+        "name": "Editar Producto Existente",
+        "steps": [
+          "Administrador en tabla de inventario hace clic en un producto",
+          "Sistema abre modal de edición con campos pre-llenados",
+          "Usuario modifica campos deseados (nombre, precio, cantidad, categoría, stock mínimo)",
+          "Usuario hace clic en Guardar Cambios",
+          "Sistema valida cambios y actualiza producto en base de datos",
+          "Modal se cierra y tabla se actualiza reflejando cambios"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Intento de cambiar nombre a uno duplicado: mostrar error",
+          "Cambio de cantidad dispara alerta: mostrar notificación informativa",
+          "Usuario cancela edición: descartar cambios sin guardar"
+        ]
+      },
+      {
+        "id": "FLOW-07",
+        "rf_ref": "RF-02",
+        "name": "Cerrar Sesión",
+        "steps": [
+          "Administrador hace clic en menú de usuario (esquina superior derecha)",
+          "Sistema muestra opción Cerrar Sesión",
+          "Usuario confirma acción",
+          "Sistema destruye sesión y redirige a pantalla de login",
+          "Mensaje de confirmación: Sesión cerrada correctamente"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Cierre de sesión por inactividad: redirigir automáticamente con mensaje",
+          "Usuario cierra navegador: sesión se destruye en servidor"
+        ]
+      },
+      {
+        "id": "FLOW-08",
+        "rf_ref": "RF-03",
+        "name": "Configurar Stock Mínimo por Producto",
+        "steps": [
+          "Durante registro de producto (FLOW-02) o edición (FLOW-06), usuario ingresa valor de stock mínimo",
+          "Campo Stock Mínimo es obligatorio con validación: número positivo o cero",
+          "Sistema almacena valor en base de datos asociado al producto",
+          "En Dashboard, sistema usa este valor para comparar con cantidad actual",
+          "Usuario puede editar stock mínimo en cualquier momento desde modal de edición"
+        ],
+        "happy_path": true,
+        "edge_cases": [
+          "Stock mínimo mayor que cantidad actual: generar alerta inmediatamente",
+          "Stock mínimo = cantidad actual: no generar alerta pero marcar como crítico"
+        ]
+      }
+    ],
+    "screens_rich": [
+      {
+        "id": "SCR-01",
+        "name": "Pantalla de Login",
+        "purpose": "Autenticar administrador con credenciales para acceso exclusivo a la aplicación",
+        "components": [
+          "Logo o título de aplicación centrado en header",
+          "Campo de entrada Usuario (placeholder: Ingrese su usuario)",
+          "Campo de entrada Contraseña (tipo password, placeholder: Ingrese su contraseña)",
+          "Botón Ingresar (primario, ancho completo)",
+          "Mensaje de error dinámico (rojo, aparece si credenciales inválidas)",
+          "Pie de página con información de copyright o versión"
+        ],
+        "states": [
+          "Estado inicial: campos vacíos, botón deshabilitado",
+          "Estado con datos: campos completados, botón habilitado",
+          "Estado de error: mensaje de error visible, campos resaltados en rojo",
+          "Estado de carga: botón muestra spinner, campos deshabilitados"
+        ]
+      },
+      {
+        "id": "SCR-02",
+        "name": "Dashboard Principal",
+        "purpose": "Mostrar inventario completo con opciones de filtrado, búsqueda, alertas y acciones de gestión",
+        "components": [
+          "Header con logo, título Inventario y menú de usuario (nombre + ícono logout)",
+          "Barra de búsqueda por nombre de producto (placeholder: Buscar producto...)",
+          "Dropdown de filtro por categoría (opción: Todas las categorías)",
+          "Botón Agregar Producto (primario, ícono +)",
+          "Botón Exportar (secundario, ícono descarga)",
+          "Indicador de alertas (badge rojo con número de productos en alerta)",
+          "Tabla de inventario con columnas: Nombre, Precio, Cantidad, Categoría, Stock Mínimo, Acciones",
+          "Fila de tabla con ícono de alerta si cantidad < stock mínimo"
+        ],
+        "states": [
+          "Estado normal: tabla con productos, sin alertas",
+          "Estado con alertas: badge rojo visible, filas con alerta resaltadas",
+          "Estado vacío: mensaje Ningún producto registrado, botón para agregar",
+          "Estado de búsqueda sin resultados: No se encontraron productos"
+        ]
+      },
+      {
+        "id": "SCR-03",
+        "name": "Modal de Registro/Edición de Producto",
+        "purpose": "Permitir crear o editar productos con validación de campos obligatorios",
+        "components": [
+          "Título modal: Agregar Producto o Editar Producto",
+          "Campo Nombre (texto, obligatorio, validación: no duplicado)",
+          "Campo Precio (número decimal, obligatorio, validación: >= 0)",
+          "Campo Cantidad (número entero, obligatorio, validación: >= 0)",
+          "Dropdown Categoría (obligatorio, opción para crear nueva categoría)",
+          "Campo Stock Mínimo (número entero, obligatorio, validación: >= 0)",
+          "Botón Guardar (primario)",
+          "Botón Cancelar (secundario)"
+        ],
+        "states": [
+          "Estado vacío: campos sin datos, botón Guardar deshabilitado",
+          "Estado con datos válidos: botón Guardar habilitado",
+          "Estado con error de validación: campo resaltado en rojo con mensaje de error",
+          "Estado de carga: botón muestra spinner, campos deshabilitados"
+        ]
+      },
+      {
+        "id": "SCR-04",
+        "name": "Modal de Alerta de Stock Mínimo",
+        "purpose": "Mostrar detalles de productos con stock por debajo del mínimo configurado",
+        "components": [
+          "Título: Alerta de Stock Bajo",
+          "Nombre del producto (texto destacado)",
+          "Cantidad actual (número en rojo)",
+          "Stock mínimo configurado (número en gris)",
+          "Diferencia: X unidades faltantes (cálculo automático)",
+          "Campo para actualizar cantidad (opcional, número entero)",
+          "Botón Actualizar Cantidad (secundario, solo si campo modificado)",
+          "Botón Cerrar (primario)"
+        ],
+        "states": [
+          "Estado de visualización: solo lectura de datos",
+          "Estado de edición: campo de cantidad habilitado para modificación",
+          "Estado de carga: botón Actualizar muestra spinner"
+        ]
+      },
+      {
+        "id": "SCR-05",
+        "name": "Modal de Exportación",
+        "purpose": "Permitir seleccionar opciones de exportación del inventario a Excel",
+        "components": [
+          "Título: Exportar Inventario",
+          "Radio button Exportar Todo (seleccionado por defecto)",
+          "Radio button Exportar Filtrado (solo si hay filtros activos)",
+          "Texto informativo: Exportar Todo incluye todos los productos",
+          "Texto informativo: Exportar Filtrado incluye solo productos que coinciden con búsqueda y categoría",
+          "Botón Descargar (primario)",
+          "Botón Cancelar (secundario)"
+        ],
+        "states": [
+          "Estado sin filtros: solo opción Exportar Todo disponible",
+          "Estado con filtros: ambas opciones disponibles",
+          "Estado de carga: botón Descargar muestra spinner"
+        ]
+      },
+      {
+        "id": "SCR-06",
+        "name": "Menú de Usuario",
+        "purpose": "Proporcionar acceso rápido a opciones de usuario y cierre de sesión",
+        "components": [
+          "Nombre de usuario (texto)",
+          "Ícono de usuario (avatar genérico)",
+          "Opción Cerrar Sesión (con ícono de logout)",
+          "Separador visual"
+        ],
+        "states": [
+          "Estado cerrado: solo ícono visible",
+          "Estado abierto: menú desplegable visible con opciones"
+        ]
+      }
+    ],
+    "wireframes_rich": [
+      {
+        "screen_ref": "SCR-01",
+        "layout": "Pantalla centrada en viewport. Header con logo/título (altura 60px, fondo gris claro). Body con contenedor blanco centrado (ancho máx 400px) con padding 40px. Dentro: título Iniciar Sesión (h2), campo Usuario (ancho 100%, altura 40px, margin-bottom 16px), campo Contraseña (ancho 100%, altura 40px, margin-bottom 24px), botón Ingresar (ancho 100%, altura 44px, fondo azul primario). Debajo: área para mensaje de error (altura 40px, color rojo, inicialmente oculta). Footer con texto copyright (altura 40px, fondo gris claro, texto centrado).",
+        "interactions": [
+          "Click en campo Usuario: focus state con borde azul",
+          "Click en campo Contraseña: focus state con borde azul",
+          "Validación en tiempo real: botón Ingresar se habilita cuando ambos campos tienen contenido",
+          "Click en botón Ingresar: spinner aparece, campos se deshabilitan",
+          "Error de credenciales: mensaje de error aparece en rojo, campos se resaltan"
+        ]
+      },
+      {
+        "screen_ref": "SCR-02",
+        "layout": "Header fijo (altura 70px, fondo azul oscuro, color blanco): logo/título a la izquierda, menú de usuario a la derecha. Body con padding 20px. Sección de controles (altura 80px): barra de búsqueda (ancho 40%, altura 40px), dropdown categoría (ancho 25%, altura 40px), botón Agregar Producto (ancho 15%, altura 40px), botón Exportar (ancho 15%, altura 40px). Indicador de alertas (badge rojo, posicionado arriba del botón Exportar). Tabla de inventario (ancho 100%, filas con altura 50px): encabezados en gris claro, filas alternadas blanco/gris muy claro. Columnas: Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10% con ícono editar). Filas con alerta tienen fondo amarillo claro y ícono de alerta rojo.",
+        "interactions": [
+          "Typing en barra de búsqueda: tabla se filtra en tiempo real",
+          "Click en dropdown categoría: lista desplegable con opciones",
+          "Click en opción categoría: tabla se filtra, dropdown muestra selección",
+          "Click en botón Agregar Producto: modal SCR-03 se abre",
+          "Click en botón Exportar: modal SCR-05 se abre",
+          "Click en badge de alertas: scroll a primera fila con alerta",
+          "Click en ícono editar en fila: modal SCR-03 se abre con datos pre-llenados",
+          "Click en fila con alerta: modal SCR-04 se abre con detalles"
+        ]
+      },
+      {
+        "screen_ref": "SCR-03",
+        "layout": "Modal centrado en viewport (ancho 500px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Agregar Producto o Editar Producto (h3). Body modal (padding 24px): campos apilados verticalmente con margin-bottom 16px. Campo Nombre (ancho 100%, altura 40px, placeholder gris). Campo Precio (ancho 48%, altura 40px, inline con Campo Cantidad). Campo Cantidad (ancho 48%, altura 40px, inline con Campo Precio). Dropdown Categoría (ancho 100%, altura 40px). Campo Stock Mínimo (ancho 100%, altura 40px). Área de error (altura 30px, color rojo, inicialmente oculta). Footer modal (altura 60px, borde superior gris, padding 16px): botón Guardar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+        "interactions": [
+          "Click en campo: focus state con borde azul",
+          "Typing en campo Nombre: validación en tiempo real, error si duplicado",
+          "Typing en campo Precio: solo números decimales permitidos",
+          "Typing en campo Cantidad: solo números enteros permitidos",
+          "Click en dropdown Categoría: lista desplegable con opción crear nueva",
+          "Validación en tiempo real: botón Guardar se habilita cuando todos campos válidos",
+          "Click en botón Guardar: spinner aparece, campos se deshabilitan",
+          "Click en botón Cancelar: modal se cierra sin guardar"
+        ]
+      },
+      {
+        "screen_ref": "SCR-04",
+        "layout": "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior rojo): título Alerta de Stock Bajo (h3, color rojo). Body modal (padding 24px): nombre producto (h4, color rojo, margin-bottom 16px). Fila: etiqueta Cantidad Actual (gris) + número en rojo (tamaño grande). Fila: etiqueta Stock Mínimo (gris) + número en gris. Fila: etiqueta Diferencia (gris) + número en rojo (X unidades faltantes). Campo Actualizar Cantidad (ancho 100%, altura 40px, margin-top 24px, inicialmente deshabilitado). Footer modal (altura 60px, borde superior gris, padding 16px): botón Actualizar Cantidad (ancho 45%, altura 40px, fondo naranja, inicialmente deshabilitado), botón Cerrar (ancho 45%, altura 40px, fondo gris).",
+        "interactions": [
+          "Click en campo Actualizar Cantidad: se habilita para edición",
+          "Typing en campo: botón Actualizar Cantidad se habilita",
+          "Click en botón Actualizar Cantidad: spinner aparece, campo se deshabilita",
+          "Click en botón Cerrar: modal se cierra"
+        ]
+      },
+      {
+        "screen_ref": "SCR-05",
+        "layout": "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Exportar Inventario (h3). Body modal (padding 24px): radio button Exportar Todo (seleccionado por defecto) + texto explicativo (gris, tamaño pequeño). Radio button Exportar Filtrado (solo si hay filtros activos) + texto explicativo (gris, tamaño pequeño). Separador visual (línea gris, margin 16px 0). Texto informativo: Formato: Excel (.xlsx) con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo. Footer modal (altura 60px, borde superior gris, padding 16px): botón Descargar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+        "interactions": [
+          "Click en radio button Exportar Todo: selecciona opción",
+          "Click en radio button Exportar Filtrado: selecciona opción",
+          "Click en botón Descargar: spinner aparece, descarga inicia",
+          "Click en botón Cancelar: modal se cierra"
+        ]
+      },
+      {
+        "screen_ref": "SCR-06",
+        "layout": "Menú desplegable posicionado en esquina superior derecha (ancho 200px, fondo blanco, border-radius 4px, box-shadow). Contenedor con padding 12px. Fila: ícono usuario + nombre usuario (texto gris, tamaño pequeño). Separador visual (línea gris, margin 8px 0). Opción Cerrar Sesión (altura 40px, padding 8px, ícono logout + texto, hover: fondo gris claro).",
+        "interactions": [
+          "Click en ícono usuario en header: menú se abre",
+          "Click en opción Cerrar Sesión: confirmación modal o redireccionamiento directo a login",
+          "Click fuera del menú: menú se cierra"
+        ]
+      }
+    ],
+    "decisions_rich": [
+      {
+        "decision": "Autenticación basada en sesión con credenciales usuario/contraseña",
+        "rationale": "Cumple RF-05 con enfoque simple y seguro. Sesiones en servidor evitan exposición de credenciales en cliente. Adecuado para un único rol (administrador) en esta fase.",
+        "alternatives_rejected": [
+          "OAuth/SSO: complejidad innecesaria para un único usuario administrativo",
+          "Token JWT: requiere gestión adicional de refresh tokens, no necesario aquí"
+        ]
+      },
+      {
+        "decision": "Tabla como componente principal para visualizar inventario en lugar de tarjetas",
+        "rationale": "Permite comparación rápida de múltiples atributos (precio, cantidad, categoría) en una sola vista. Facilita identificación de alertas de stock. Escalable a 1000+ productos sin degradación visual.",
+        "alternatives_rejected": [
+          "Tarjetas (cards): requieren scroll vertical excesivo, dificulta comparación de datos",
+          "Gráficos: no adecuados para gestión operativa de inventario"
+        ]
+      },
+      {
+        "decision": "Alertas de stock mínimo como indicadores visuales en tabla (badge + fila resaltada) en lugar de notificaciones push",
+        "rationale": "Aplicación web sin capacidad de notificaciones push nativas. Indicadores visuales en tabla son suficientes para administrador que accede regularmente. Cumple RNF-01 (accesibilidad web).",
+        "alternatives_rejected": [
+          "Notificaciones push: requiere service workers, complejidad adicional",
+          "Email: requiere configuración SMTP, fuera de scope de UX"
+        ]
+      },
+      {
+        "decision": "Exportación a Excel como descarga directa sin vista previa",
+        "rationale": "Flujo rápido y directo. Usuario puede abrir archivo descargado en su aplicación de preferencia. Cumple RF-04 sin complejidad adicional de vista previa.",
+        "alternatives_rejected": [
+          "Vista previa en modal: añade paso innecesario, ralentiza flujo",
+          "Envío por email: requiere configuración SMTP, fuera de scope"
+        ]
+      },
+      {
+        "decision": "Modal para registro/edición de productos en lugar de página separada",
+        "rationale": "Mantiene contexto del inventario visible. Flujo más rápido para crear/editar múltiples productos. Reduce navegación innecesaria.",
+        "alternatives_rejected": [
+          "Página separada: requiere navegación adicional, contexto perdido",
+          "Edición inline en tabla: dificulta validación y manejo de errores"
+        ]
+      },
+      {
+        "decision": "Stock mínimo como campo obligatorio durante registro de producto",
+        "rationale": "Asegura que todos los productos tengan configuración de alerta desde el inicio. Evita productos sin alertas por olvido. Cumple supuesto de configurabilidad por producto.",
+        "alternatives_rejected": [
+          "Stock mínimo opcional: algunos productos quedarían sin alertas",
+          "Stock mínimo global: no permite granularidad por producto"
+        ]
+      }
+    ],
+    "figma_prompt": "Crea un sistema de gestión de inventario web con 6 pantallas principales. PANTALLA 1 - Login: Diseña una pantalla centrada con logo/título en header (60px, gris claro), contenedor blanco (400px ancho) con campos Usuario y Contraseña (40px altura, placeholder gris), botón Ingresar azul (44px altura, ancho completo), área de error rojo (inicialmente oculta), footer gris con copyright. Estados: inicial (botón deshabilitado), con datos (botón habilitado), error (campos resaltados rojo, mensaje visible), carga (spinner en botón). PANTALLA 2 - Dashboard: Header azul oscuro fijo (70px) con logo izquierda, menú usuario derecha. Body: barra búsqueda (40% ancho, 40px altura), dropdown categoría (25%, 40px), botón Agregar Producto azul (15%, 40px), botón Exportar gris (15%, 40px). Badge rojo con número de alertas sobre botón Exportar. Tabla inventario (100% ancho): columnas Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10%). Filas 50px altura, alternadas blanco/gris claro. Filas con alerta: fondo amarillo claro, ícono alerta rojo. Estados: normal, con alertas, vacío (mensaje centrado), sin resultados búsqueda. PANTALLA 3 - Modal Producto: Centrado (500px ancho), header con título Agregar/Editar Producto (50px, borde gris), body (padding 24px): campos apilados Nombre (100%, 40px), Precio (48%, 40px) + Cantidad (48%, 40px) inline, Categoría dropdown (100%, 40px), Stock Mínimo (100%, 40px). Área error rojo (30px, oculta). Footer (60px, borde gris): botón Guardar azul (45%, 40px), botón Cancelar gris (45%, 40px). Estados: vacío (Guardar deshabilitado), válido (Guardar habilitado), error (campo resaltado rojo), carga (spinner). PANTALLA 4 - Modal Alerta Stock: Centrado (450px ancho), header rojo (50px): título Alerta de Stock Bajo. Body (padding 24px): nombre producto h4 rojo, fila Cantidad Actual (número grande rojo), fila Stock Mínimo (número gris), fila Diferencia (número rojo). Campo Actualizar Cantidad (100%, 40px, deshabilitado inicialmente). Footer (60px): botón Actualizar Cantidad naranja (45%, 40px, deshabilitado), botón Cerrar gris (45%, 40px). PANTALLA 5 - Modal Exportar: Centrado (450px ancho), header gris (50px): título Exportar Inventario. Body (padding 24px): radio Exportar Todo (seleccionado) + texto explicativo gris, radio Exportar Filtrado (si hay filtros) + texto explicativo. Separador gris. Texto informativo formato Excel. Footer (60px): botón Descargar azul (45%, 40px), botón Cancelar gris (45%, 40px). PANTALLA 6 - Menú Usuario: Desplegable (200px ancho, esquina superior derecha), fila nombre usuario (texto gris pequeño), separador gris, opción Cerrar Sesión (40px altura, ícono logout, hover gris claro). INTERACCIONES: Búsqueda filtra tabla en tiempo real. Dropdown categoría filtra tabla. Click Agregar Producto abre modal. Click Exportar abre modal. Click ícono editar abre modal con datos. Click fila alerta abre modal alerta. Click menú usuario abre/cierra menú. Validaciones en tiempo real: botones se habilitan/deshabilitan según estado. Spinners en botones durante carga. Mensajes error en rojo. Usa colores: azul primario (#0066CC), gris claro (#F5F5F5), gris oscuro (#333333), rojo error (#DC3545), naranja alerta (#FF9800), amarillo fondo alerta (#FFF3CD).",
+    "completed": true
+  },
+  "architecture": {
+    "style": null,
+    "c4": {
+      "context": "",
+      "container": "",
+      "component": null
+    },
+    "tech_stack": {},
+    "decisions": [],
+    "mermaid_diagram": "",
+    "db_schema": [],
+    "api_contract": [],
+    "completed": false
+  },
+  "scrum": {
+    "epics": [],
+    "user_stories": [],
+    "backlog": [],
+    "tasks": [],
+    "acceptance_criteria": [],
+    "approved": false
+  },
+  "spec": {
+    "open_spec_files": [],
+    "coding_rules": [],
+    "file_boundaries": [],
+    "test_expectations": [],
+    "forbidden_actions": [],
+    "project_md": "",
+    "openspec_specs": [],
+    "ready": false
+  },
+  "bootstrap": {
+    "repo_name": "",
+    "stack_proposal": {},
+    "scripts": [],
+    "status": "PENDING"
+  },
+  "development": {
+    "current_task": "",
+    "commits": [],
+    "changed_files": [],
+    "ready_for_review": false,
+    "block_reason": null
+  },
+  "review": {
+    "status": null,
+    "findings": [],
+    "required_changes": []
+  },
+  "sdlc": {
+    "status": null,
+    "violations": [],
+    "approvals": []
+  },
+  "iteration_count": 0,
+  "max_iterations": 5,
+  "human_approved": true,
+  "last_reviewed_agent": "design",
+  "cost_tracker": {
+    "requirements": {
+      "input_tokens": 1360,
+      "output_tokens": 3429,
+      "cost_usd": 0.055515
+    },
+    "design": {
+      "input_tokens": 2834,
+      "output_tokens": 14867,
+      "cost_usd": 0.231507
+    }
+  },
+  "total_cost_usd": 0.287022,
+  "_completed_agent": "architecture",
+  "_saved_at": "2026-03-03T19:13:41.432142"
+}
