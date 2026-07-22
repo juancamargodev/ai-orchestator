@@ -60,10 +60,10 @@ Genera el backlog priorizado. Sé conciso: máximo 5 épicas, 8 user stories, 10
         f"  Aprobado: {'✅' if scrum.approved else '❌'}"
     )
 
-    approved = agent_gate("scrum", "output/04_scrum/backlog.md", summary)
-
-    return {
+    output_patch = {
         "scrum": scrum,
-        "human_approved": approved,
         **build_usage_update("scrum", usage, state),
     }
+    approved = agent_gate("scrum", "output/04_scrum/backlog.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

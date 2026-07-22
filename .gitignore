@@ -1,5 +1,7 @@
 venv/
 output/
+input/
+.checkpoints/
 designs/
 __pycache__/
 *.pyc

@@ -147,10 +147,10 @@ incluyendo todas las pantallas, flujos y especificaciones de componentes.
         f"  Completado          : {'✅' if design.completed else '❌'}"
     )
 
-    approved = agent_gate("design", "output/02_design/design.md", summary, state)
-
-    return {
+    output_patch = {
         "design": design,
-        "human_approved": approved,
         **build_usage_update("design", usage, state),
     }
+    approved = agent_gate("design", "output/02_design/design.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

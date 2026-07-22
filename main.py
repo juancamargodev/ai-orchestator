@@ -1,4 +1,3 @@
-import json
 import time
 from dotenv import load_dotenv
 load_dotenv()
@@ -46,10 +45,8 @@ if status:
     print(f"  Guardado en              : {status['saved_at']}")
     print(f"  Costo acumulado          : ${status['total_cost_usd']:.5f}")
 
-    # Determinar siguiente agente
     idx = AGENT_ORDER.index(status['completed_agent']) if status['completed_agent'] in AGENT_ORDER else -1
     next_agent = AGENT_ORDER[idx + 1] if idx + 1 < len(AGENT_ORDER) else None
-    agentes_pendientes = AGENT_ORDER[idx + 1:] if next_agent else []
 
     print(f"  Agentes completados      : {AGENT_ORDER[:idx+1]}")
     print(f"  Siguiente agente         : {next_agent or 'ninguno (flujo completo)'}")
@@ -68,12 +65,16 @@ if status:
 else:
     print(f"\n  ℹ️  No hay checkpoint. Iniciando flujo completo.\n")
 
+
 # ── Inicio ───────────────────────────────────────────────
 print(f"\n🚀 Iniciando orquestación de agentes IA...\n")
 print(f"📋 Input: {start_state.meeting.notes[:100].strip()}...\n")
-print("─" * 60)
+print("-" * 60)
 
 start_total = time.time()
+last_cost_tracker = {}
+last_total_cost = 0.0
+last_sdlc_status = None
 
 for step in workflow.stream(start_state, stream_mode="updates"):
     for node_name, node_output in step.items():
@@ -86,10 +87,18 @@ for step in workflow.stream(start_state, stream_mode="updates"):
         cost_str = ""
         if agent_cost:
             u = agent_cost.model_dump() if hasattr(agent_cost, "model_dump") else agent_cost
-            cost_str = f" | 🪙 {u['input_tokens']}→{u['output_tokens']} tok | ${u['cost_usd']:.5f}"
+            cost_str = f" | tokens {u['input_tokens']}→{u['output_tokens']} | ${u['cost_usd']:.5f}"
+
+        if cost_now:
+            last_cost_tracker = cost_now
+        if total_now:
+            last_total_cost = total_now
+        sdlc_out = node_output.get("sdlc")
+        if sdlc_out and hasattr(sdlc_out, "status"):
+            last_sdlc_status = sdlc_out.status
 
         print(f"{icon} [{elapsed:5.1f}s] '{node_name}' completado{cost_str}")
-        print(f"   └─ Total acumulado: ${total_now:.5f}")
+        print(f"   Total acumulado: ${total_now:.5f}")
 
         for key, value in node_output.items():
             if key in ("cost_tracker", "total_cost_usd", "iteration_count", "human_approved"):
@@ -99,22 +108,19 @@ for step in workflow.stream(start_state, stream_mode="updates"):
                 flags = {k: v for k, v in data.items()
                          if isinstance(v, bool) or k in ("status", "valid", "approved", "ready", "completed")}
                 if flags:
-                    print(f"   └─ {flags}")
+                    print(f"   {flags}")
         print()
 
-print("─" * 60)
-print(f"⏱  Tiempo total de sesión: {time.time() - start_total:.1f}s")
+print("-" * 60)
+print(f"Tiempo total: {time.time() - start_total:.1f}s")
 
-# Reporte final
-final = workflow.invoke(start_state)
+if last_cost_tracker:
+    print_cost_report(last_cost_tracker, last_total_cost)
 
-if final.cost_tracker:
-    print_cost_report(final.cost_tracker, final.total_cost_usd)
-
-if final.sdlc.status is not None:
+if last_sdlc_status is not None:
     clear_checkpoint()
 
 print(f"\n{'='*60}")
-status_str = str(final.sdlc.status).replace("ComplianceStatus.", "") if final.sdlc.status else "EN PROGRESO"
-print(f"  RESULTADO: {status_str} | COSTO TOTAL: ${final.total_cost_usd:.5f}")
+status_str = str(last_sdlc_status).replace("ComplianceStatus.", "") if last_sdlc_status else "EN PROGRESO (Fase 1)"
+print(f"  RESULTADO: {status_str} | COSTO TOTAL: ${last_total_cost:.5f}")
 print(f"{'='*60}\n")

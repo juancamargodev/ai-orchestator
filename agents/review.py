@@ -94,10 +94,10 @@ Si el dev reportó un block_reason, evalúa si el bloqueo es válido según el S
         f"  Hallazgos: {len(review.findings)}\n"
         f"  Cambios requeridos: {len(review.required_changes)}"
     )
-    approved = agent_gate("review", "output/07_review/review.md", summary)
-
-    return {
+    output_patch = {
         "review": review,
-        "human_approved": approved,
         **build_usage_update("review", usage, state),
     }
+    approved = agent_gate("review", "output/07_review/review.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

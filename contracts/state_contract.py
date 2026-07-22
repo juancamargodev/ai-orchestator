@@ -138,7 +138,7 @@ class SpecState(BaseModel):
     test_expectations: List[str] = []
     forbidden_actions: List[str] = []
     project_md: str = ""                    # contenido openspec/project.md
-    openspec_specs: List[Dict[str, str]] = []  # [{domain, path, content}]
+    openspec_specs: List[Dict[str, Any]] = []   # [{domain, path, content|content_lines}]
     ready: bool = False
 
 

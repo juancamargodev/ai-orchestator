@@ -15,7 +15,9 @@ def _already_done(agent: str, state: State) -> bool:
     if agent == "design":
         return bool(state.design.completed and state.design.flows)
     if agent == "architecture":
-        return bool(state.architecture.completed and state.architecture.style)
+        # No depender de completed=True — puede ser False si el agente falló a mitad
+        # Solo verificar que haya datos sustanciales
+        return bool(state.architecture.style and state.architecture.tech_stack and state.architecture.db_schema)
     if agent == "scrum":
         return bool(state.scrum.approved and state.scrum.epics)
     if agent == "spec":

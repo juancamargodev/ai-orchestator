@@ -88,10 +88,10 @@ Audita el proceso completo. Verifica trazabilidad y compliance.
         f"  Violaciones: {len(sdlc.violations)}\n"
         f"  Aprobaciones: {len(sdlc.approvals)}"
     )
-    approved = agent_gate("sdlc", "output/08_sdlc/sdlc_report.md", summary)
-
-    return {
+    output_patch = {
         "sdlc": sdlc,
-        "human_approved": approved,
         **build_usage_update("sdlc", usage, state),
     }
+    approved = agent_gate("sdlc", "output/08_sdlc/sdlc_report.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

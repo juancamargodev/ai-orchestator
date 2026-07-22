@@ -81,10 +81,10 @@ Implementa la tarea. Si todo está claro, genera los commits. Si hay bloqueo, re
         f"  Bloqueo: {dev.block_reason or 'Ninguno'}\n"
         f"  Listo para review: {'✅' if dev.ready_for_review else '❌'}"
     )
-    approved = agent_gate("dev", "output/06_dev/dev_log.md", summary)
-
-    return {
+    output_patch = {
         "development": dev,
-        "human_approved": approved,
         **build_usage_update("development", usage, state),
     }
+    approved = agent_gate("dev", "output/06_dev/dev_log.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

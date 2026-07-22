@@ -95,10 +95,10 @@ Identifica también qué queda explícitamente fuera de alcance.
         f"  Válido                     : {'✅' if req.valid else '❌'}"
     )
 
-    approved = agent_gate("requirements", "output/01_requirements/requirements.md", summary, state)
-
-    return {
+    output_patch = {
         "requirements": req,
-        "human_approved": approved,
         **build_usage_update("requirements", usage, state),
     }
+    approved = agent_gate("requirements", "output/01_requirements/requirements.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

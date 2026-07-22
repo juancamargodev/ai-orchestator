@@ -123,10 +123,10 @@ Genera arquitectura completa con:
         f"  Completado         : {'✅' if arch.completed else '❌'}"
     )
 
-    approved = agent_gate("architecture", "output/03_architecture/architecture.md", summary, state)
-
-    return {
+    output_patch = {
         "architecture": arch,
-        "human_approved": approved,
         **build_usage_update("architecture", usage, state),
     }
+    approved = agent_gate("architecture", "output/03_architecture/architecture.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

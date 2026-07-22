@@ -23,6 +23,7 @@ output/
 """
 
 import os
+import json
 from datetime import datetime
 from contracts.state_contract import (
     RequirementsState, DesignState, ArchitectureState,
@@ -275,7 +276,6 @@ def write_architecture(arch: ArchitectureState, mermaid_diagram="",
             if ep.get("request_body"):
                 api_lines.append("**Request body:**")
                 api_lines.append("```json")
-                import json
                 api_lines.append(json.dumps(ep["request_body"], indent=2, ensure_ascii=False))
                 api_lines.append("```")
             if ep.get("response_200"):
@@ -413,11 +413,15 @@ def write_spec(spec: SpecState, project_md="", openspec_specs=None, bootstrap=No
     if openspec_specs:
         for spec_item in openspec_specs:
             domain = spec_item.get("domain", "general")
-            content = spec_item.get("content", "")
-            if content:
+            # Soporta tanto string (content) como lista de líneas (content_lines)
+            if "content_lines" in spec_item:
+                spec_content = "\n".join(spec_item["content_lines"])
+            else:
+                spec_content = spec_item.get("content", "")
+            if spec_content:
                 _write(
                     f"{OUTPUT_DIR}/05_spec/openspec/specs/{domain}/spec.md",
-                    content
+                    spec_content
                 )
 
 

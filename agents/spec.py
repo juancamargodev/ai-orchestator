@@ -21,10 +21,9 @@ Debe incluir:
 - Cómo correr el proyecto localmente
 - Variables de entorno requeridas
 
-OUTPUT: JSON con un solo campo:
-{"project_md": "contenido completo en markdown"}
-
-Sin texto adicional. Sin bloques markdown envolventes.
+OUTPUT: Devuelve ÚNICAMENTE el contenido markdown del archivo.
+Sin wrapper JSON, sin bloques de código envolventes, sin texto adicional.
+Empieza directamente con "# [Nombre del Proyecto]".
 """
 
 PROMPT_OPENSPEC_DOMAINS = """
@@ -59,13 +58,14 @@ REGLAS:
 - Cada requirement: mínimo 2 scenarios (happy + error)
 - Ser específico: incluir valores, códigos HTTP, campos concretos
 
-OUTPUT (JSON estricto):
+OUTPUT (JSON estricto). Usa "content_lines" (array de strings, una por línea)
+en lugar de "content" (un solo string), para evitar problemas de escape:
 {
   "specs": [
     {
       "domain": "auth",
       "path": "openspec/specs/auth/spec.md",
-      "content": "contenido completo del spec.md"
+      "content_lines": ["# Auth Specification", "", "## Purpose", "...", ""]
     }
   ]
 }
@@ -170,7 +170,10 @@ DECISIONES ARQUITECTURA: {arch.decisions}
 
     # ── Llamada 1: project.md ──────────────────────────
     print("   🔧 Spec [1/4]: Generando project.md...")
-    r1, u1 = llm.invoke(system=PROMPT_PROJECT_MD, user=context_base)
+    if hasattr(llm, "invoke_text"):
+        r1, u1 = llm.invoke_text("project_md", system=PROMPT_PROJECT_MD, user=context_base)
+    else:
+        r1, u1 = llm.invoke(system=PROMPT_PROJECT_MD, user=context_base)
     accumulate(u1)
     project_md = r1.get("project_md", "")
 
@@ -233,11 +236,11 @@ DECISIONES ARQUITECTURA: {arch.decisions}
         f"  Ready              : {'✅' if spec.ready else '❌'}"
     )
 
-    approved = agent_gate("spec", "output/05_spec/overview.md", summary, state)
-
-    return {
+    output_patch = {
         "spec": spec,
         "bootstrap": bootstrap,
-        "human_approved": approved,
         **build_usage_update("spec", total_usage, state),
     }
+    approved = agent_gate("spec", "output/05_spec/overview.md", summary, state, output_patch)
+
+    return {**output_patch, "human_approved": approved}

@@ -1,569 +1,1831 @@
 {
   "meeting": {
-    "notes": "\n        El cliente quiere una aplicación web para gestionar inventario de una tienda.\n        Necesidades principales:\n        - Registrar productos con nombre, precio, cantidad y categoría\n        - Ver el inventario con filtros por categoría y búsqueda por nombre\n        - Recibir alertas cuando un producto baje de stock mínimo\n        - Exportar el inventario a Excel\n        - Acceso con usuario y contraseña (solo admin por ahora)\n        Restricciones:\n        - Presupuesto limitado, preferir tecnologías open source\n        - Debe funcionar en navegador, sin app móvil por ahora\n        - El equipo solo conoce Python y JavaScript\n        ",
+    "notes": "# MVP\n\n- **Portal Web Público:** Página de aterrizaje profesional con visualización de los alojamientos y sus detalles.\n- **Motor de Reservas Directas:** Un flujo completo para que un cliente consulte disponibilidad en un calendario, seleccione fechas, reserve y pague en línea.\n- **Integración con Pasarela de Pagos (BOLD):** Para procesar los pagos de forma segura.\n- **Panel de Administración Sencillo:** Una vista de calendario para que el personal de Alas Glamping pueda ver todas las reservas (directas y, eventualmente, de OTAs) en un solo lugar.\n- **Automatización del Formulario TRA (¡Prioridad!):** Tras una reserva exitosa, el sistema debe generar y enviar automáticamente el enlace del formulario TRA al correo del cliente.\n\n### **Investigación:**\n\nAlas Glamping es un emprendimiento de alojamiento rural ubicado en Guatavita, Cundinamarca, enfocado en ofrecer una experiencia de lujo conectada con la naturaleza. La empresa ha experimentado un crecimiento orgánico, pasando de ser una zona de camping a un negocio establecido con dos sedes. Con un equipo de aproximadamente 5 personas, se dirige a un público joven y de mediana edad (18-45 años).\n\nEl caso de estudio se enmarca en el sector de **Turismo y Hotelería**, un sector que ha sido profundamente impactado por la tecnología y donde la experiencia del cliente es el principal diferenciador. Siendo un pequeño emprendimiento (PyME), presenta desafíos y oportunidades muy diferentes a los de una gran corporación.\n\n### Análisis:\n\nEn resumen, Alas Glamping se encuentra en un punto de inflexión crítico donde la adopción de una arquitectura de software moderna no es solo una mejora, sino una necesidad estratégica para escalar, profesionalizar su operación y enriquecer la experiencia que prometen a sus clientes.\n\n### Desafíos:\n\n **Escalabilidad y Crecimiento:** La empresa ha evolucionado de \"empezar de la nada\" a gestionar dos sedes distintas. Este crecimiento introduce una complejidad operativa significativa. La gestión manual de reservas, disponibilidad, clientes y comunicación entre sedes es propensa a errores y se convierte en un cuello de botella que frena la expansión futura. Una arquitectura de software bien diseñada es fundamental para soportar y facilitar este crecimiento.\n\n**Necesidad de Digitalizar la Experiencia del Cliente:** Su misión es crear \"experiencias únicas\" y \"momentos inolvidables\". El público objetivo (18-45 años) espera una interacción digital fluida en todo el ciclo de vida del cliente: descubrimiento, reserva en línea, pago, comunicación previa a la llegada, servicios durante la estancia y retroalimentación post-visita. La falta de un sistema integrado puede estar generando una brecha entre la experiencia física (que es su fortaleza) y la experiencia digital.\n\n**Optimización de Operaciones para un Equipo Pequeño:** Con un equipo de solo 5 personas, la eficiencia es crucial. Las tareas administrativas repetitivas (confirmar reservas, responder preguntas frecuentes, procesar pagos) consumen un tiempo valioso que podría dedicarse a lo que ellos consideran su esencia: \"consentir a nuestros huéspedes\". Un sistema de software adecuado puede automatizar gran parte de este trabajo, liberando al personal para que se enfoque en la atención personalizada.\n\n**Potencial de Generación de Valor a través de Datos:** Actualmente, es probable que la información de los clientes esté descentralizada o incluso no se registre sistemáticamente. Un sistema centralizado permitiría a Alas Glamping entender mejor a sus huéspedes: ¿quiénes son?, ¿cuándo reservan?, ¿qué servicios adicionales prefieren? Esta información es oro puro para crear ofertas personalizadas, campañas de marketing más efectivas y programas de fidelización.\n\n### Perfil de la organización:\n\n- **Misión y Visión:**\n    - **Misión:** Ser un alojamiento rural que ofrece una experiencia personalizada, donde el lujo lo brinda la naturaleza, convirtiéndose en una \"fábrica de momentos inolvidables y de experiencias únicas\". Su enfoque es el servicio detallado y el amor por lo que hacen.\n    - **Visión:** Consolidarse como un referente en el alojamiento rural en Guatavita, siendo reconocidos por su eslogan: \"Alas Glamping, donde el verdadero lujo te lo brinda la naturaleza\". Su visión implica un crecimiento sostenible que respeta y preserva el medio ambiente como pilar de su \"magia y razón de ser\".\n- **Tamaño y Estructura:** Es un pequeño emprendimiento (PyME) que genera empleo local, con un equipo de aproximadamente 5 trabajadores. La estructura es horizontal y familiar, donde el equipo \"día a día se convierte en una gran familia\".\n- **Sector Industrial:** Pertenece al sector de Turismo y Hotelería, específicamente en el nicho de mercado en auge del *Glamping* (camping glamuroso).\n- **Clientes:** Su público objetivo son personas jóvenes y de mediana edad, en un rango de 18 a 45 años, que buscan experiencias que combinen naturaleza, confort y exclusividad.\n\n### **Productos o Servicios:**\n\n- Alojamiento en estructuras tipo Glamping con confort y vistas a la naturaleza.\n- Experiencias personalizadas centradas en el entorno rural y el campo colombiano.\n- Servicios de alimentación (\"degustar comida deliciosa\").\n- Interacción con un entorno natural y animales de granja, como parte de la experiencia\n\n### **Contexto Tecnológico (Situación AS-IS)**\n\n- **Infraestructura Actual:**\n    - **Hardware:** El equipo utiliza computadores portátiles y smartphones para todas las tareas de gestión y comunicación.\n    - **Software y Plataformas:** Su ecosistema tecnológico es una composición de herramientas de propósito general, no integradas entre sí:\n        - **Canales de Venta:** Usan OTAs (Online Travel Agencies) como Airbnb, Booking.com y Expedia para captar clientes. Su canal principal y preferido es el chat directo a través de **WhatsApp Business**, impulsado por campañas en redes sociales (Instagram, Facebook). También reciben algunas reservas por vía telefónica.\n        - **Gestión de Reservas:** La operación es altamente manual. Utilizan **Hojas de Cálculo** (probablemente Google Sheets o Excel) para listar las reservas, **Google Calendar** para visualizar la ocupación y **Formularios de Google** para registrar datos específicos como la póliza de seguro.\n        - **Comunicación con el Cliente:** La comunicación se centraliza en **WhatsApp** para mantener un trato personalizado. Las confirmaciones formales de reserva se envían manualmente por correo electrónico, utilizando la suite de **Google Workspace**.\n- **Limitaciones y Desafíos:**\n    - **Falta de Centralización:** La información crítica del negocio está fragmentada. Una reserva puede tener datos en una hoja de cálculo, una fecha en Google Calendar, detalles del cliente en un formulario y conversaciones importantes en un chat de WhatsApp. Esta fragmentación hace imposible tener una visión 360° del cliente o del estado del negocio en tiempo real.\n    - **Alto Riesgo de Errores Humanos:** La gestión manual de la disponibilidad en múltiples canales (WhatsApp, Airbnb, Booking, etc.) y su registro en un calendario y una hoja de cálculo por separado es extremadamente propensa a errores como el *overbooking* (doble reserva para una misma fecha) o la pérdida de información de un cliente.\n    - **Baja Eficiencia Operativa:** El personal invierte una cantidad significativa de tiempo en tareas administrativas repetitivas: copiar y pegar datos entre sistemas, enviar confirmaciones manuales, actualizar calendarios, etc. Este tiempo podría dedicarse a mejorar la experiencia del huésped en el lugar.\n    - **Nula Escalabilidad del Sistema:** El modelo actual depende directamente del tiempo y la atención de los 5 empleados. Es funcional para un volumen bajo de reservas, pero es completamente inescalable. Intentar abrir una tercera sede o duplicar el número de reservas con este sistema llevaría al caos operativo.\n    - **Pérdida de Inteligencia de Negocio:** Las preferencias de los clientes, peticiones especiales y feedback, que se encuentran \"atrapados\" en los chats de WhatsApp, no se almacenan de forma estructurada. Esto impide analizar patrones de consumo y anticiparse a las necesidades de los clientes para futuras visitas o para personalizar ofertas.\n- **Necesidades Futuras:**\nPara superar estas limitaciones y soportar su crecimiento, Alas Glamping necesita evolucionar hacia un ecosistema tecnológico que le permita:\n    1. **Centralizar** toda la gestión de reservas, clientes y disponibilidad en un único sistema.\n    2. **Automatizar** las tareas repetitivas como la comunicación de confirmación, recordatorios y la actualización de calendarios.\n    3. **Sincronizar** la disponibilidad en tiempo real a través de todos sus canales de venta (OTAs y canal directo) para eliminar el riesgo de *overbooking*.\n    4. **Gestionar** la relación con sus clientes (CRM) de forma estructurada para poder cumplir su promesa de una experiencia personalizada a mayor escala.",
     "attachments": []
   },
   "requirements": {
     "functional": [
-      "[RF-01] Registrar productos en el inventario con atributos: nombre, precio, cantidad y categoría",
-      "[RF-02] Visualizar el inventario completo con capacidad de filtrar por categoría y buscar por nombre de producto",
-      "[RF-03] Generar alertas cuando la cantidad de un producto cae por debajo del stock mínimo configurado",
-      "[RF-04] Exportar el inventario completo o filtrado a formato Excel",
-      "[RF-05] Autenticar usuarios con credenciales (usuario y contraseña) para acceso exclusivo de administrador"
+      "[RF-01] Portal web público con visualización de alojamientos y detalles",
+      "[RF-02] Motor de reservas directas con consulta de disponibilidad y selección de fechas",
+      "[RF-03] Flujo completo de reserva con captura de datos del cliente",
+      "[RF-04] Integración con pasarela de pagos BOLD para procesar pagos en línea",
+      "[RF-05] Automatización de generación y envío del formulario TRA tras reserva exitosa",
+      "[RF-06] Panel de administración con vista de calendario de todas las reservas",
+      "[RF-07] Sincronización de disponibilidad en tiempo real para prevenir overbooking",
+      "[RF-08] Almacenamiento centralizado de datos de clientes y reservas",
+      "[RF-09] Confirmación automática de reserva por correo electrónico"
     ],
     "non_functional": [
-      "[RNF-01][usabilidad] La interfaz debe ser accesible y funcional en navegadores web modernos (Chrome, Firefox, Safari, Edge) sin requerir plugins adicionales",
-      "[RNF-02][seguridad] Las contraseñas deben almacenarse de forma segura utilizando hash criptográfico (ej: bcrypt, PBKDF2) y no en texto plano",
-      "[RNF-03][rendimiento] El tiempo de carga inicial de la aplicación no debe exceder 3 segundos en conexión estándar (3G)",
-      "[RNF-04][escalabilidad] La aplicación debe soportar al menos 1000 productos en el inventario sin degradación significativa de rendimiento",
-      "[RNF-05][disponibilidad] Preferir tecnologías open source para minimizar costos de licenciamiento"
+      "[RNF-01][seguridad] Todas las transacciones de pago deben cumplir con estándares PCI DSS. Los datos sensibles de clientes deben estar encriptados en tránsito y en reposo.",
+      "[RNF-02][disponibilidad] El portal web debe estar disponible 24/7 con un SLA mínimo del 99.5% de uptime para permitir reservas en cualquier momento.",
+      "[RNF-03][rendimiento] El calendario de disponibilidad debe actualizarse en tiempo real (máximo 30 segundos de latencia) para evitar condiciones de carrera en reservas simultáneas.",
+      "[RNF-04][usabilidad] El flujo de reserva debe completarse en máximo 5 pasos y ser accesible desde dispositivos móviles (responsive design) dado que el público objetivo (18-45 años) accede principalmente desde smartphones.",
+      "[RNF-05][escalabilidad] El sistema debe soportar un crecimiento de hasta 3 sedes y un incremento de 300% en volumen de reservas sin degradación de rendimiento.",
+      "[RNF-06][usabilidad] El panel de administración debe ser intuitivo para un equipo de 5 personas sin experiencia técnica previa, con documentación clara y soporte.",
+      "[RNF-07][rendimiento] Los correos automáticos (confirmación y TRA) deben enviarse en máximo 5 minutos después de completada la reserva."
     ],
     "constraints": [
-      "Presupuesto limitado: utilizar únicamente tecnologías open source",
-      "Stack tecnológico restringido: el equipo solo domina Python y JavaScript",
-      "Plataforma: aplicación web únicamente, sin aplicación móvil nativa en esta fase",
-      "Usuarios: acceso exclusivo para administrador en esta versión"
+      "El sistema debe integrarse específicamente con la pasarela de pagos BOLD para procesar transacciones.",
+      "El equipo de Alas Glamping tiene aproximadamente 5 personas, por lo que la solución debe requerir mínima capacitación y mantenimiento.",
+      "El sistema debe permitir la consolidación de reservas de múltiples canales (OTAs como Airbnb, Booking.com, Expedia y canal directo) en una única vista.",
+      "La solución debe respetar la estructura horizontal y familiar de la organización, facilitando la colaboración entre el equipo.",
+      "El presupuesto y recursos son limitados (PyME), por lo que se debe priorizar funcionalidad sobre complejidad arquitectónica."
     ],
     "assumptions": [
-      "Se asume que existe una base de datos disponible para almacenar productos y credenciales de usuario",
-      "Se asume que el cliente tiene acceso a un servidor o hosting para desplegar la aplicación web",
-      "Se asume que el stock mínimo será configurable por producto y será definido durante el registro",
-      "Se asume que solo existe un rol de usuario (administrador) en esta fase del proyecto"
+      "Se asume que Alas Glamping tiene acceso a credenciales y documentación técnica de la pasarela BOLD para la integración.",
+      "Se asume que el equipo de Alas Glamping tiene acceso a correo corporativo funcional para envío de confirmaciones automáticas.",
+      "Se asume que existe un formulario TRA existente (posiblemente en Google Forms u otra plataforma) que puede ser enlazado o integrado en el flujo de reserva.",
+      "Se asume que las OTAs (Airbnb, Booking.com, Expedia) proporcionan APIs o webhooks para sincronizar reservas en tiempo real.",
+      "Se asume que el público objetivo (18-45 años) tiene acceso a internet y dispositivos móviles para realizar reservas en línea.",
+      "Se asume que Alas Glamping desea mantener WhatsApp como canal de comunicación complementario pero no como sistema principal de gestión de reservas."
     ],
     "out_of_scope": [
-      "Aplicación móvil nativa (iOS/Android)",
-      "Gestión de múltiples usuarios con roles diferenciados (vendedor, gerente, etc.)",
-      "Integración con sistemas de punto de venta (POS) externos",
-      "Reportes avanzados o análisis de datos históricos",
-      "Sincronización con proveedores o sistemas de compra",
-      "Notificaciones por email o SMS",
-      "Auditoría detallada de cambios en el inventario",
-      "Gestión de devoluciones o ajustes de inventario"
+      "Integración con sistemas de gestión de OTAs (Airbnb, Booking.com, Expedia) - esto se menciona como necesidad futura pero no forma parte del MVP.",
+      "Desarrollo de aplicación móvil nativa - el MVP se enfoca en portal web responsive.",
+      "Sistema de CRM avanzado con análisis predictivo de comportamiento de clientes - se menciona como potencial futuro pero no es parte del MVP.",
+      "Gestión de servicios adicionales (alimentación, actividades, etc.) - el MVP se enfoca en alojamiento.",
+      "Sistema de facturación y contabilidad integrado.",
+      "Gestión de inventario de amenidades o mantenimiento de estructuras.",
+      "Integración con sistemas de comunicación interna (Slack, Teams, etc.).",
+      "Desarrollo de estrategia de marketing o campañas automatizadas.",
+      "Sincronización automática con Google Calendar (aunque se menciona como herramienta actual, no es requerimiento del nuevo sistema).",
+      "Gestión de múltiples monedas o idiomas (MVP enfocado en mercado colombiano).",
+      "Sistema de reseñas y ratings de clientes.",
+      "Programa de fidelización o descuentos automáticos."
     ],
     "functional_rich": [
       {
         "id": "RF-01",
-        "description": "Registrar productos en el inventario con atributos: nombre, precio, cantidad y categoría",
+        "description": "Portal web público con visualización de alojamientos y detalles",
         "acceptance_criteria": [
-          "Dado un usuario administrador autenticado, Cuando completa el formulario de registro con nombre, precio, cantidad y categoría válidos, Entonces el producto se almacena en la base de datos y aparece en el listado de inventario",
-          "Dado un formulario de registro incompleto, Cuando intenta guardar sin llenar todos los campos obligatorios, Entonces se muestra un mensaje de error indicando los campos faltantes",
-          "Dado un producto con nombre duplicado, Cuando intenta registrarlo, Entonces el sistema valida y permite o rechaza según la política de duplicados definida"
+          "Dado que un usuario accede al portal web, Cuando carga la página de aterrizaje, Entonces visualiza la lista de alojamientos disponibles con imágenes, descripción y características",
+          "Dado que un usuario selecciona un alojamiento, Cuando hace clic en él, Entonces se despliegan los detalles completos incluyendo servicios, capacidad, amenidades y tarifa base",
+          "Dado que un usuario navega el portal, Cuando visualiza los alojamientos, Entonces la información se presenta de forma clara y profesional acorde a la marca Alas Glamping"
         ]
       },
       {
         "id": "RF-02",
-        "description": "Visualizar el inventario completo con capacidad de filtrar por categoría y buscar por nombre de producto",
+        "description": "Motor de reservas directas con consulta de disponibilidad y selección de fechas",
         "acceptance_criteria": [
-          "Dado el inventario con múltiples productos, Cuando accede a la vista de inventario, Entonces se muestran todos los productos con sus atributos (nombre, precio, cantidad, categoría)",
-          "Dado un filtro de categoría seleccionado, Cuando aplica el filtro, Entonces solo se muestran productos de esa categoría",
-          "Dado un término de búsqueda en el campo de nombre, Cuando ejecuta la búsqueda, Entonces se muestran solo los productos cuyo nombre coincide parcialmente con el término"
+          "Dado que un cliente accede al portal, Cuando selecciona un alojamiento, Entonces visualiza un calendario interactivo que muestra fechas disponibles e indisponibles",
+          "Dado que un cliente selecciona fechas en el calendario, Cuando elige fecha de entrada y salida, Entonces el sistema calcula automáticamente el número de noches y el precio total",
+          "Dado que un cliente intenta reservar fechas ocupadas, Cuando intenta confirmar, Entonces el sistema rechaza la reserva y muestra un mensaje indicando que las fechas no están disponibles"
         ]
       },
       {
         "id": "RF-03",
-        "description": "Generar alertas cuando la cantidad de un producto cae por debajo del stock mínimo configurado",
+        "description": "Flujo completo de reserva con captura de datos del cliente",
         "acceptance_criteria": [
-          "Dado un producto con stock mínimo definido, Cuando la cantidad disponible es menor al mínimo, Entonces se genera una alerta visible en la interfaz",
-          "Dado una alerta activa, Cuando el usuario visualiza el inventario, Entonces la alerta se muestra de forma destacada (color, icono o indicador visual)",
-          "Dado un producto con stock mínimo, Cuando se actualiza la cantidad y cae por debajo del mínimo, Entonces se registra el evento de alerta con timestamp"
+          "Dado que un cliente ha seleccionado fechas válidas, Cuando procede al formulario de reserva, Entonces se solicitan datos obligatorios: nombre completo, correo electrónico, teléfono y número de huéspedes",
+          "Dado que un cliente completa el formulario de reserva, Cuando hace clic en continuar, Entonces el sistema valida que todos los campos obligatorios estén completos y con formato correcto",
+          "Dado que un cliente ingresa datos válidos, Cuando confirma la reserva, Entonces el sistema genera un número de reserva único y procede al pago"
         ]
       },
       {
         "id": "RF-04",
-        "description": "Exportar el inventario completo o filtrado a formato Excel",
+        "description": "Integración con pasarela de pagos BOLD para procesar pagos en línea",
         "acceptance_criteria": [
-          "Dado el inventario visible en pantalla, Cuando selecciona la opción de exportar, Entonces se descarga un archivo Excel con todos los productos y sus atributos",
-          "Dado filtros aplicados en la vista, Cuando exporta, Entonces el archivo Excel contiene solo los productos que cumplen los criterios de filtrado",
-          "Dado un archivo Excel exportado, Cuando se abre en una aplicación de hojas de cálculo, Entonces los datos están correctamente formateados con encabezados y sin corrupción"
+          "Dado que un cliente ha completado los datos de reserva, Cuando accede a la pantalla de pago, Entonces se redirige de forma segura a la pasarela BOLD",
+          "Dado que un cliente ingresa datos de pago en BOLD, Cuando completa la transacción exitosamente, Entonces el sistema recibe confirmación del pago y actualiza el estado de la reserva a 'confirmada'",
+          "Dado que un cliente intenta pagar con datos inválidos, Cuando BOLD rechaza la transacción, Entonces el sistema muestra un mensaje de error y permite reintentar sin perder los datos de reserva"
         ]
       },
       {
         "id": "RF-05",
-        "description": "Autenticar usuarios con credenciales (usuario y contraseña) para acceso exclusivo de administrador",
+        "description": "Automatización de generación y envío del formulario TRA tras reserva exitosa",
         "acceptance_criteria": [
-          "Dado un usuario no autenticado, Cuando intenta acceder a la aplicación, Entonces se redirige a la pantalla de login",
-          "Dado credenciales válidas de administrador, Cuando inicia sesión, Entonces se autentica correctamente y accede a la aplicación",
-          "Dado credenciales inválidas, Cuando intenta iniciar sesión, Entonces se muestra un mensaje de error sin revelar si el usuario existe",
-          "Dado un usuario autenticado, Cuando selecciona cerrar sesión, Entonces se cierra la sesión y se redirige al login"
+          "Dado que una reserva ha sido confirmada y pagada exitosamente, Cuando se completa la transacción, Entonces el sistema genera automáticamente un enlace único al formulario TRA",
+          "Dado que se ha generado el enlace TRA, Cuando la reserva está confirmada, Entonces el sistema envía automáticamente un correo electrónico al cliente con el enlace del formulario TRA",
+          "Dado que el cliente recibe el correo con el formulario TRA, Cuando hace clic en el enlace, Entonces accede al formulario TRA completo y funcional"
+        ]
+      },
+      {
+        "id": "RF-06",
+        "description": "Panel de administración con vista de calendario de todas las reservas",
+        "acceptance_criteria": [
+          "Dado que un administrador accede al panel, Cuando carga la vista de calendario, Entonces visualiza todas las reservas confirmadas en un calendario mensual con código de color por alojamiento",
+          "Dado que un administrador visualiza el calendario, Cuando hace clic en una reserva, Entonces se despliegan los detalles completos: cliente, fechas, alojamiento, estado de pago y datos de contacto",
+          "Dado que existen reservas de múltiples canales (directas y OTAs), Cuando el administrador visualiza el calendario, Entonces todas las reservas aparecen consolidadas en una única vista sin duplicados"
+        ]
+      },
+      {
+        "id": "RF-07",
+        "description": "Sincronización de disponibilidad en tiempo real para prevenir overbooking",
+        "acceptance_criteria": [
+          "Dado que un cliente realiza una reserva exitosa en el portal directo, Cuando se confirma el pago, Entonces las fechas se marcan como indisponibles inmediatamente en el calendario del panel de administración",
+          "Dado que un cliente intenta reservar las mismas fechas segundos después de otra reserva, Cuando consulta disponibilidad, Entonces el sistema muestra esas fechas como ocupadas",
+          "Dado que existe una reserva confirmada en el sistema, Cuando otro usuario intenta reservar esas mismas fechas, Entonces el sistema rechaza la reserva y notifica que no hay disponibilidad"
+        ]
+      },
+      {
+        "id": "RF-08",
+        "description": "Almacenamiento centralizado de datos de clientes y reservas",
+        "acceptance_criteria": [
+          "Dado que se completa una reserva, Cuando se confirma el pago, Entonces todos los datos del cliente (nombre, contacto, preferencias) se almacenan en una base de datos centralizada",
+          "Dado que un cliente realiza múltiples reservas, Cuando un administrador consulta el perfil del cliente, Entonces visualiza el historial completo de reservas y datos consolidados",
+          "Dado que se almacenan datos de clientes, Cuando se accede al sistema, Entonces la información está disponible de forma consistente sin duplicados ni fragmentación"
+        ]
+      },
+      {
+        "id": "RF-09",
+        "description": "Confirmación automática de reserva por correo electrónico",
+        "acceptance_criteria": [
+          "Dado que una reserva ha sido confirmada y pagada, Cuando se completa la transacción, Entonces se envía automáticamente un correo de confirmación al cliente",
+          "Dado que se envía el correo de confirmación, Cuando el cliente lo recibe, Entonces incluye: número de reserva, fechas, alojamiento, precio total y datos de contacto de Alas Glamping",
+          "Dado que se genera una confirmación, Cuando se envía el correo, Entonces el cliente recibe el mensaje dentro de 5 minutos de completada la reserva"
         ]
       }
     ],
     "non_functional_rich": [
       {
         "id": "RNF-01",
-        "category": "usabilidad",
-        "description": "La interfaz debe ser accesible y funcional en navegadores web modernos (Chrome, Firefox, Safari, Edge) sin requerir plugins adicionales"
+        "category": "seguridad",
+        "description": "Todas las transacciones de pago deben cumplir con estándares PCI DSS. Los datos sensibles de clientes deben estar encriptados en tránsito y en reposo."
       },
       {
         "id": "RNF-02",
-        "category": "seguridad",
-        "description": "Las contraseñas deben almacenarse de forma segura utilizando hash criptográfico (ej: bcrypt, PBKDF2) y no en texto plano"
+        "category": "disponibilidad",
+        "description": "El portal web debe estar disponible 24/7 con un SLA mínimo del 99.5% de uptime para permitir reservas en cualquier momento."
       },
       {
         "id": "RNF-03",
         "category": "rendimiento",
-        "description": "El tiempo de carga inicial de la aplicación no debe exceder 3 segundos en conexión estándar (3G)"
+        "description": "El calendario de disponibilidad debe actualizarse en tiempo real (máximo 30 segundos de latencia) para evitar condiciones de carrera en reservas simultáneas."
       },
       {
         "id": "RNF-04",
-        "category": "escalabilidad",
-        "description": "La aplicación debe soportar al menos 1000 productos en el inventario sin degradación significativa de rendimiento"
+        "category": "usabilidad",
+        "description": "El flujo de reserva debe completarse en máximo 5 pasos y ser accesible desde dispositivos móviles (responsive design) dado que el público objetivo (18-45 años) accede principalmente desde smartphones."
       },
       {
         "id": "RNF-05",
-        "category": "disponibilidad",
-        "description": "Preferir tecnologías open source para minimizar costos de licenciamiento"
+        "category": "escalabilidad",
+        "description": "El sistema debe soportar un crecimiento de hasta 3 sedes y un incremento de 300% en volumen de reservas sin degradación de rendimiento."
+      },
+      {
+        "id": "RNF-06",
+        "category": "usabilidad",
+        "description": "El panel de administración debe ser intuitivo para un equipo de 5 personas sin experiencia técnica previa, con documentación clara y soporte."
+      },
+      {
+        "id": "RNF-07",
+        "category": "rendimiento",
+        "description": "Los correos automáticos (confirmación y TRA) deben enviarse en máximo 5 minutos después de completada la reserva."
       }
     ],
     "valid": true
   },
   "design": {
     "flows": [
-      "[FLOW-01][RF-05] Autenticación de Administrador: Usuario accede a la URL raíz de la aplicación → Sistema detecta que no hay sesión activa y redirige a pantalla de login → Usuario ingresa credenciales (usuario y contraseña) en formulario → Usuario hace clic en botón Ingresar → Sistema valida credenciales contra base de datos → Si válidas, crea sesión y redirige a Dashboard; si inválidas, muestra error",
-      "[FLOW-02][RF-01] Registrar Nuevo Producto: Administrador en Dashboard hace clic en botón Agregar Producto → Sistema abre modal o pantalla de formulario de registro → Usuario completa campos: nombre, precio, cantidad, categoría y stock mínimo → Usuario hace clic en Guardar → Sistema valida que todos los campos sean válidos y únicos (nombre no duplicado) → Producto se registra en inventario y modal se cierra con confirmación visual",
-      "[FLOW-03][RF-02] Visualizar y Filtrar Inventario: Administrador accede a Dashboard después de autenticarse → Sistema carga y muestra tabla completa de inventario con todos los productos → Usuario puede usar barra de búsqueda para filtrar por nombre de producto → Usuario puede usar dropdown de categorías para filtrar por categoría específica → Sistema actualiza tabla en tiempo real mostrando solo productos que coinciden → Usuario puede hacer clic en un producto para ver detalles o editar",
-      "[FLOW-04][RF-03] Gestión de Alertas de Stock Mínimo: Sistema ejecuta validación periódica comparando cantidad actual vs stock mínimo → Si cantidad < stock mínimo, sistema marca producto como en alerta → Administrador ve indicador visual (badge rojo) en tabla de inventario → Usuario puede hacer clic en badge para ver detalles del producto en alerta → Sistema muestra modal con información: producto, cantidad actual, stock mínimo recomendado → Usuario puede actualizar cantidad o cerrar alerta",
-      "[FLOW-05][RF-04] Exportar Inventario a Excel: Administrador en Dashboard hace clic en botón Exportar → Sistema presenta opciones: Exportar Todo o Exportar Filtrado → Usuario selecciona opción deseada → Si Exportar Filtrado, sistema usa filtros actuales (búsqueda y categoría) → Sistema genera archivo Excel con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo → Navegador descarga archivo con nombre timestamp (ej: inventario_2024-01-15.xlsx)",
-      "[FLOW-06][RF-01] Editar Producto Existente: Administrador en tabla de inventario hace clic en un producto → Sistema abre modal de edición con campos pre-llenados → Usuario modifica campos deseados (nombre, precio, cantidad, categoría, stock mínimo) → Usuario hace clic en Guardar Cambios → Sistema valida cambios y actualiza producto en base de datos → Modal se cierra y tabla se actualiza reflejando cambios",
-      "[FLOW-07][RF-02] Cerrar Sesión: Administrador hace clic en menú de usuario (esquina superior derecha) → Sistema muestra opción Cerrar Sesión → Usuario confirma acción → Sistema destruye sesión y redirige a pantalla de login → Mensaje de confirmación: Sesión cerrada correctamente",
-      "[FLOW-08][RF-03] Configurar Stock Mínimo por Producto: Durante registro de producto (FLOW-02) o edición (FLOW-06), usuario ingresa valor de stock mínimo → Campo Stock Mínimo es obligatorio con validación: número positivo o cero → Sistema almacena valor en base de datos asociado al producto → En Dashboard, sistema usa este valor para comparar con cantidad actual → Usuario puede editar stock mínimo en cualquier momento desde modal de edición"
+      "[FLOW-01][RF-01] Exploración de Alojamientos y Visualización de Detalles: Usuario accede al portal web desde dispositivo móvil o desktop → Sistema carga página de inicio con galería de alojamientos destacados → Usuario visualiza tarjetas de alojamiento con imagen, nombre, precio/noche y rating → Usuario selecciona un alojamiento para ver detalles completos → Sistema muestra pantalla de detalles con galería de fotos, descripción, amenidades, ubicación y política de cancelación → Usuario regresa a listado o procede a consultar disponibilidad",
+      "[FLOW-02][RF-02] Consulta de Disponibilidad y Selección de Fechas: Usuario en pantalla de detalles del alojamiento visualiza calendario interactivo → Sistema consulta disponibilidad en tiempo real desde base de datos centralizada → Usuario selecciona fecha de check-in (días disponibles resaltados en verde) → Sistema actualiza fechas de check-out disponibles según duración mínima → Usuario selecciona fecha de check-out → Sistema calcula precio total, muestra resumen y habilita botón 'Continuar a Reserva'",
+      "[FLOW-03][RF-03] Flujo Completo de Captura de Datos y Reserva: Usuario inicia flujo de reserva desde resumen de disponibilidad → Paso 1: Sistema muestra formulario de datos personales (nombre, email, teléfono, país) → Paso 2: Usuario ingresa datos de huésped adicional si aplica (cantidad de personas, edades si hay menores) → Paso 3: Usuario selecciona opciones adicionales (desayuno, tours, servicios especiales) si están disponibles → Paso 4: Sistema muestra resumen de reserva con desglose de costos y política de cancelación → Paso 5: Usuario revisa datos y confirma para proceder a pago",
+      "[FLOW-04][RF-04] Procesamiento de Pago con Pasarela BOLD: Usuario en paso 5 visualiza resumen final con monto total a pagar → Sistema muestra opciones de pago: tarjeta de crédito/débito, transferencia bancaria, billetera digital → Usuario selecciona método de pago y es redirigido a formulario seguro de BOLD → Usuario ingresa datos de tarjeta o completa autenticación según método seleccionado → BOLD procesa transacción y retorna confirmación de pago exitoso al portal → Sistema registra transacción y genera número de reserva único",
+      "[FLOW-05][RF-05, RF-09] Confirmación Automática y Generación de Formulario TRA: Sistema detecta pago exitoso en BOLD → Sistema genera número de reserva único y almacena datos en base de datos centralizada → Sistema envía correo de confirmación a cliente con: número de reserva, detalles del alojamiento, fechas, precio, instrucciones de check-in → Sistema genera enlace a formulario TRA (Google Forms o similar) y lo incluye en correo → Sistema registra envío de correo en log de auditoría → Usuario recibe correo en máximo 5 minutos con toda la información necesaria",
+      "[FLOW-06][RF-06, RF-07] Gestión de Reservas en Panel de Administración: Administrador accede a panel con credenciales seguras → Sistema muestra vista de calendario con todas las reservas de todas las sedes → Administrador visualiza reservas por color según estado (confirmada, pendiente pago, cancelada) → Sistema sincroniza en tiempo real reservas de canal directo y OTAs (Airbnb, Booking, Expedia) → Administrador puede hacer clic en reserva para ver detalles completos del cliente → Administrador puede cambiar estado de reserva, agregar notas o enviar mensajes al cliente",
+      "[FLOW-07][RF-08] Almacenamiento Centralizado de Datos: Sistema recibe datos de cliente desde formulario de reserva → Sistema encripta datos sensibles (tarjeta de crédito, documento de identidad) antes de almacenar → Sistema almacena en base de datos centralizada: perfil de cliente, historial de reservas, preferencias → Sistema vincula datos de cliente con reservas de múltiples canales (OTAs y directo) → Administrador puede acceder a perfil de cliente consolidado desde panel → Sistema mantiene auditoría de accesos a datos sensibles para cumplimiento normativo",
+      "[FLOW-08][RF-07] Sincronización en Tiempo Real de Disponibilidad: Sistema establece conexión con APIs de OTAs (Airbnb, Booking, Expedia) mediante webhooks → Cuando se realiza reserva en OTA, webhook notifica al sistema central → Sistema actualiza disponibilidad del alojamiento en base de datos en máximo 30 segundos → Sistema notifica a todos los clientes con sesión activa sobre cambios de disponibilidad → Calendario en portal web se actualiza automáticamente sin recargar página → Sistema previene overbooking bloqueando fechas ya reservadas en otros canales"
     ],
     "states": [
-      "[SCR-01] Pantalla de Login: Autenticar administrador con credenciales para acceso exclusivo a la aplicación",
-      "[SCR-02] Dashboard Principal: Mostrar inventario completo con opciones de filtrado, búsqueda, alertas y acciones de gestión",
-      "[SCR-03] Modal de Registro/Edición de Producto: Permitir crear o editar productos con validación de campos obligatorios",
-      "[SCR-04] Modal de Alerta de Stock Mínimo: Mostrar detalles de productos con stock por debajo del mínimo configurado",
-      "[SCR-05] Modal de Exportación: Permitir seleccionar opciones de exportación del inventario a Excel",
-      "[SCR-06] Menú de Usuario: Proporcionar acceso rápido a opciones de usuario y cierre de sesión"
+      "[SCR-01] Página de Inicio - Listado de Alojamientos: Mostrar catálogo de alojamientos disponibles con información resumida para que usuarios exploren opciones",
+      "[SCR-02] Detalles del Alojamiento: Mostrar información completa del alojamiento y permitir acceso al calendario de disponibilidad",
+      "[SCR-03] Calendario de Disponibilidad y Selección de Fechas: Permitir que usuarios consulten disponibilidad en tiempo real y seleccionen fechas de check-in y check-out",
+      "[SCR-04] Formulario de Reserva (5 Pasos): Capturar datos del cliente y opciones adicionales en flujo paso a paso",
+      "[SCR-05] Pasarela de Pago (BOLD): Procesar pago de forma segura mediante integración con BOLD",
+      "[SCR-06] Panel de Administración - Calendario de Reservas: Gestionar todas las reservas de múltiples sedes y canales en una vista centralizada"
     ],
     "wireframes": [
-      "Pantalla centrada en viewport. Header con logo/título (altura 60px, fondo gris claro). Body con contenedor blanco centrado (ancho máx 400px) con padding 40px. Dentro: título Iniciar Sesión (h2), campo Usuario (ancho 100%, altura 40px, margin-bottom 16px), campo Contraseña (ancho 100%, altura 40px, margin-bottom 24px), botón Ingresar (ancho 100%, altura 44px, fondo azul primario). Debajo: área para mensaje de error (altura 40px, color rojo, inicialmente oculta). Footer con texto copyright (altura 40px, fondo gris claro, texto centrado).",
-      "Header fijo (altura 70px, fondo azul oscuro, color blanco): logo/título a la izquierda, menú de usuario a la derecha. Body con padding 20px. Sección de controles (altura 80px): barra de búsqueda (ancho 40%, altura 40px), dropdown categoría (ancho 25%, altura 40px), botón Agregar Producto (ancho 15%, altura 40px), botón Exportar (ancho 15%, altura 40px). Indicador de alertas (badge rojo, posicionado arriba del botón Exportar). Tabla de inventario (ancho 100%, filas con altura 50px): encabezados en gris claro, filas alternadas blanco/gris muy claro. Columnas: Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10% con ícono editar). Filas con alerta tienen fondo amarillo claro y ícono de alerta rojo.",
-      "Modal centrado en viewport (ancho 500px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Agregar Producto o Editar Producto (h3). Body modal (padding 24px): campos apilados verticalmente con margin-bottom 16px. Campo Nombre (ancho 100%, altura 40px, placeholder gris). Campo Precio (ancho 48%, altura 40px, inline con Campo Cantidad). Campo Cantidad (ancho 48%, altura 40px, inline con Campo Precio). Dropdown Categoría (ancho 100%, altura 40px). Campo Stock Mínimo (ancho 100%, altura 40px). Área de error (altura 30px, color rojo, inicialmente oculta). Footer modal (altura 60px, borde superior gris, padding 16px): botón Guardar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
-      "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior rojo): título Alerta de Stock Bajo (h3, color rojo). Body modal (padding 24px): nombre producto (h4, color rojo, margin-bottom 16px). Fila: etiqueta Cantidad Actual (gris) + número en rojo (tamaño grande). Fila: etiqueta Stock Mínimo (gris) + número en gris. Fila: etiqueta Diferencia (gris) + número en rojo (X unidades faltantes). Campo Actualizar Cantidad (ancho 100%, altura 40px, margin-top 24px, inicialmente deshabilitado). Footer modal (altura 60px, borde superior gris, padding 16px): botón Actualizar Cantidad (ancho 45%, altura 40px, fondo naranja, inicialmente deshabilitado), botón Cerrar (ancho 45%, altura 40px, fondo gris).",
-      "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Exportar Inventario (h3). Body modal (padding 24px): radio button Exportar Todo (seleccionado por defecto) + texto explicativo (gris, tamaño pequeño). Radio button Exportar Filtrado (solo si hay filtros activos) + texto explicativo (gris, tamaño pequeño). Separador visual (línea gris, margin 16px 0). Texto informativo: Formato: Excel (.xlsx) con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo. Footer modal (altura 60px, borde superior gris, padding 16px): botón Descargar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
-      "Menú desplegable posicionado en esquina superior derecha (ancho 200px, fondo blanco, border-radius 4px, box-shadow). Contenedor con padding 12px. Fila: ícono usuario + nombre usuario (texto gris, tamaño pequeño). Separador visual (línea gris, margin 8px 0). Opción Cerrar Sesión (altura 40px, padding 8px, ícono logout + texto, hover: fondo gris claro)."
+      "Header fijo en top con logo a la izquierda (20% ancho), navegación centrada (60%), ícono usuario derecha (20%). Banner hero full-width con imagen de fondo y overlay oscuro, CTA centrado. Filtros horizontales scrolleables debajo del banner. Grid de tarjetas en contenedor con padding, 2 columnas en móvil (100% ancho cada una), 3 en tablet, 4 en desktop. Cada tarjeta: imagen 100% ancho, nombre y precio en overlay inferior, rating y botón 'Ver Detalles' debajo. Footer full-width con 3 columnas de información.",
+      "Header con botón de regreso y navegación. Galería de fotos: imagen principal 100% ancho (altura 400px en desktop, 300px en móvil), miniaturas debajo en scroll horizontal (5-6 visibles). Nombre, ubicación y rating en sección fija. Descripción en acordeón expandible (Acerca de, Amenidades, Política). Mapa interactivo 100% ancho (altura 300px). Reseñas en carrusel o lista scrolleable. Botón flotante 'Consultar Disponibilidad' en esquina inferior derecha (sticky en móvil).",
+      "Header con nombre del alojamiento y precio/noche. Calendario de 2 meses lado a lado (1 mes en móvil) con navegación anterior/siguiente. Días en grid 7 columnas, colores según disponibilidad. Debajo del calendario: selector de cantidad de noches con input numérico. Resumen de precios en tarjeta: subtotal, impuestos, total (fuente grande). Botón 'Continuar a Reserva' full-width o 50% ancho en desktop. Indicador de sincronización en pequeño texto gris.",
+      "Indicador de progreso en top (paso X de 5 con barra visual). Contenedor central con formulario del paso actual. Paso 1: 4 campos en columna (nombre, email, teléfono, país) con labels arriba. Paso 2: cantidad de personas (selector), edades (inputs dinámicos), nombre huésped. Paso 3: checkboxes de opciones con precios a la derecha. Paso 4: tabla con detalles de reserva, precios desglosados, política en acordeón. Paso 5: resumen final con botón 'Proceder al Pago'. Botones Anterior/Siguiente en bottom, full-width en móvil.",
+      "Resumen de pago en tarjeta superior: monto total en fuente grande, desglose de costos en tabla pequeña. Opciones de método de pago en radio buttons (tarjeta, transferencia, billetera). Formulario de BOLD embebido o iframe debajo (campos de tarjeta en grid 2 columnas: número full-width, fecha y CVV lado a lado, nombre titular full-width). Checkbox de términos con enlace. Botón 'Pagar Ahora' full-width en color primario. Enlace 'Cancelar' en gris debajo. Badge de seguridad en footer pequeño.",
+      "Header con logo, selector de sede (dropdown), nombre de usuario, logout. Filtros horizontales debajo: estado (dropdown), alojamiento (dropdown), rango de fechas (date picker), canal (radio buttons). Botón de sincronización manual con indicador de última sincronización. Calendario de mes completo (grid 7 columnas, 6 filas) con reservas como bloques de color. Leyenda de colores en sidebar izquierdo (20% ancho en desktop, colapsable en móvil). Vista de lista alternativa con toggle: tabla con columnas Fecha, Alojamiento, Cliente, Estado, Acciones (botón de detalles). Modal de detalles de reserva: datos del cliente, historial, opciones de edición."
     ],
     "prototype_links": [],
     "decisions": [
-      "Autenticación basada en sesión con credenciales usuario/contraseña — Cumple RF-05 con enfoque simple y seguro. Sesiones en servidor evitan exposición de credenciales en cliente. Adecuado para un único rol (administrador) en esta fase.",
-      "Tabla como componente principal para visualizar inventario en lugar de tarjetas — Permite comparación rápida de múltiples atributos (precio, cantidad, categoría) en una sola vista. Facilita identificación de alertas de stock. Escalable a 1000+ productos sin degradación visual.",
-      "Alertas de stock mínimo como indicadores visuales en tabla (badge + fila resaltada) en lugar de notificaciones push — Aplicación web sin capacidad de notificaciones push nativas. Indicadores visuales en tabla son suficientes para administrador que accede regularmente. Cumple RNF-01 (accesibilidad web).",
-      "Exportación a Excel como descarga directa sin vista previa — Flujo rápido y directo. Usuario puede abrir archivo descargado en su aplicación de preferencia. Cumple RF-04 sin complejidad adicional de vista previa.",
-      "Modal para registro/edición de productos en lugar de página separada — Mantiene contexto del inventario visible. Flujo más rápido para crear/editar múltiples productos. Reduce navegación innecesaria.",
-      "Stock mínimo como campo obligatorio durante registro de producto — Asegura que todos los productos tengan configuración de alerta desde el inicio. Evita productos sin alertas por olvido. Cumple supuesto de configurabilidad por producto."
+      "Flujo de reserva en 5 pasos en lugar de formulario único largo — Cumple con RNF-04 (máximo 5 pasos) y mejora UX en móvil al reducir scroll. Permite validación progresiva y abandono controlado. Indicador de progreso mantiene usuario orientado.",
+      "Calendario interactivo con actualización en tiempo real (máximo 30 segundos latencia) — Cumple con RNF-03 y RF-07. Previene overbooking mediante sincronización de webhooks. Indicador visual de sincronización comunica estado al usuario.",
+      "Panel de administración con vista de calendario + lista alternativa para gestión flexible — Cumple con RNF-06 (intuitivo para equipo sin experiencia técnica). Calendario visual es intuitivo, lista permite búsqueda y filtrado avanzado. Ambas vistas sincronizadas.",
+      "Integración de BOLD mediante iframe seguro en SCR-05 en lugar de redirección externa — Mantiene experiencia dentro del portal (mejor UX), cumple con RNF-01 (PCI DSS) al no exponer datos sensibles en URL. Permite captura de confirmación mediante webhook.",
+      "Almacenamiento centralizado con encriptación de datos sensibles en reposo y tránsito — Cumple con RNF-01 (PCI DSS) y RF-08. Permite consolidación de reservas de múltiples canales. Auditoría de accesos para cumplimiento normativo.",
+      "Confirmación automática por correo en máximo 5 minutos con enlace a formulario TRA — Cumple con RNF-07 y RF-05, RF-09. Automatización reduce carga manual del equipo (5 personas). Enlace a TRA en correo simplifica flujo para cliente."
     ],
     "flows_rich": [
       {
         "id": "FLOW-01",
-        "rf_ref": "RF-05",
-        "name": "Autenticación de Administrador",
+        "rf_ref": "RF-01",
+        "name": "Exploración de Alojamientos y Visualización de Detalles",
         "steps": [
-          "Usuario accede a la URL raíz de la aplicación",
-          "Sistema detecta que no hay sesión activa y redirige a pantalla de login",
-          "Usuario ingresa credenciales (usuario y contraseña) en formulario",
-          "Usuario hace clic en botón Ingresar",
-          "Sistema valida credenciales contra base de datos",
-          "Si válidas, crea sesión y redirige a Dashboard; si inválidas, muestra error"
+          "Usuario accede al portal web desde dispositivo móvil o desktop",
+          "Sistema carga página de inicio con galería de alojamientos destacados",
+          "Usuario visualiza tarjetas de alojamiento con imagen, nombre, precio/noche y rating",
+          "Usuario selecciona un alojamiento para ver detalles completos",
+          "Sistema muestra pantalla de detalles con galería de fotos, descripción, amenidades, ubicación y política de cancelación",
+          "Usuario regresa a listado o procede a consultar disponibilidad"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Credenciales inválidas: mostrar mensaje de error sin revelar si usuario existe",
-          "Campo vacío: validación en cliente antes de enviar",
-          "Sesión expirada: redirigir a login con mensaje informativo"
+          "Alojamiento sin disponibilidad próxima: mostrar mensaje 'Próximamente disponible' con opción de notificación",
+          "Imágenes no cargadas: mostrar placeholder con ícono de imagen",
+          "Usuario en conexión lenta: implementar lazy loading de imágenes"
         ]
       },
       {
         "id": "FLOW-02",
-        "rf_ref": "RF-01",
-        "name": "Registrar Nuevo Producto",
+        "rf_ref": "RF-02",
+        "name": "Consulta de Disponibilidad y Selección de Fechas",
         "steps": [
-          "Administrador en Dashboard hace clic en botón Agregar Producto",
-          "Sistema abre modal o pantalla de formulario de registro",
-          "Usuario completa campos: nombre, precio, cantidad, categoría y stock mínimo",
-          "Usuario hace clic en Guardar",
-          "Sistema valida que todos los campos sean válidos y únicos (nombre no duplicado)",
-          "Producto se registra en inventario y modal se cierra con confirmación visual"
+          "Usuario en pantalla de detalles del alojamiento visualiza calendario interactivo",
+          "Sistema consulta disponibilidad en tiempo real desde base de datos centralizada",
+          "Usuario selecciona fecha de check-in (días disponibles resaltados en verde)",
+          "Sistema actualiza fechas de check-out disponibles según duración mínima",
+          "Usuario selecciona fecha de check-out",
+          "Sistema calcula precio total, muestra resumen y habilita botón 'Continuar a Reserva'"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Nombre de producto duplicado: mostrar error y sugerir edición",
-          "Precio o cantidad negativa: validar en cliente y servidor",
-          "Categoría no existe: permitir crear nueva categoría en el mismo flujo"
+          "Fechas seleccionadas por otro usuario simultáneamente: mostrar alerta de disponibilidad actualizada y permitir reseleccionar",
+          "Duración menor a mínimo permitido: deshabilitar check-out y mostrar mensaje informativo",
+          "Alojamiento sin disponibilidad en rango seleccionado: sugerir fechas alternativas cercanas"
         ]
       },
       {
         "id": "FLOW-03",
-        "rf_ref": "RF-02",
-        "name": "Visualizar y Filtrar Inventario",
+        "rf_ref": "RF-03",
+        "name": "Flujo Completo de Captura de Datos y Reserva",
         "steps": [
-          "Administrador accede a Dashboard después de autenticarse",
-          "Sistema carga y muestra tabla completa de inventario con todos los productos",
-          "Usuario puede usar barra de búsqueda para filtrar por nombre de producto",
-          "Usuario puede usar dropdown de categorías para filtrar por categoría específica",
-          "Sistema actualiza tabla en tiempo real mostrando solo productos que coinciden",
-          "Usuario puede hacer clic en un producto para ver detalles o editar"
+          "Usuario inicia flujo de reserva desde resumen de disponibilidad",
+          "Paso 1: Sistema muestra formulario de datos personales (nombre, email, teléfono, país)",
+          "Paso 2: Usuario ingresa datos de huésped adicional si aplica (cantidad de personas, edades si hay menores)",
+          "Paso 3: Usuario selecciona opciones adicionales (desayuno, tours, servicios especiales) si están disponibles",
+          "Paso 4: Sistema muestra resumen de reserva con desglose de costos y política de cancelación",
+          "Paso 5: Usuario revisa datos y confirma para proceder a pago"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Inventario vacío: mostrar mensaje Ningún producto registrado con botón para agregar",
-          "Búsqueda sin resultados: mostrar No se encontraron productos",
-          "Filtros combinados: aplicar AND lógico entre búsqueda y categoría"
+          "Usuario abandona formulario a mitad: guardar datos en sesión y permitir continuar después",
+          "Email inválido: mostrar validación en tiempo real con mensaje de error",
+          "Cantidad de personas excede capacidad: mostrar alerta y permitir seleccionar alojamiento alternativo"
         ]
       },
       {
         "id": "FLOW-04",
-        "rf_ref": "RF-03",
-        "name": "Gestión de Alertas de Stock Mínimo",
+        "rf_ref": "RF-04",
+        "name": "Procesamiento de Pago con Pasarela BOLD",
         "steps": [
-          "Sistema ejecuta validación periódica comparando cantidad actual vs stock mínimo",
-          "Si cantidad < stock mínimo, sistema marca producto como en alerta",
-          "Administrador ve indicador visual (badge rojo) en tabla de inventario",
-          "Usuario puede hacer clic en badge para ver detalles del producto en alerta",
-          "Sistema muestra modal con información: producto, cantidad actual, stock mínimo recomendado",
-          "Usuario puede actualizar cantidad o cerrar alerta"
+          "Usuario en paso 5 visualiza resumen final con monto total a pagar",
+          "Sistema muestra opciones de pago: tarjeta de crédito/débito, transferencia bancaria, billetera digital",
+          "Usuario selecciona método de pago y es redirigido a formulario seguro de BOLD",
+          "Usuario ingresa datos de tarjeta o completa autenticación según método seleccionado",
+          "BOLD procesa transacción y retorna confirmación de pago exitoso al portal",
+          "Sistema registra transacción y genera número de reserva único"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Múltiples productos en alerta: mostrar contador en header y listar todos",
-          "Stock mínimo = 0: no generar alerta",
-          "Producto sin stock mínimo configurado: no incluir en validación"
+          "Pago rechazado: mostrar motivo del rechazo y permitir reintentar con otro método",
+          "Timeout en pasarela: mostrar mensaje de error y opción de reintentar o contactar soporte",
+          "Usuario cierra navegador durante pago: implementar webhook para capturar confirmación de BOLD y completar reserva"
         ]
       },
       {
         "id": "FLOW-05",
-        "rf_ref": "RF-04",
-        "name": "Exportar Inventario a Excel",
+        "rf_ref": "RF-05, RF-09",
+        "name": "Confirmación Automática y Generación de Formulario TRA",
         "steps": [
-          "Administrador en Dashboard hace clic en botón Exportar",
-          "Sistema presenta opciones: Exportar Todo o Exportar Filtrado",
-          "Usuario selecciona opción deseada",
-          "Si Exportar Filtrado, sistema usa filtros actuales (búsqueda y categoría)",
-          "Sistema genera archivo Excel con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo",
-          "Navegador descarga archivo con nombre timestamp (ej: inventario_2024-01-15.xlsx)"
+          "Sistema detecta pago exitoso en BOLD",
+          "Sistema genera número de reserva único y almacena datos en base de datos centralizada",
+          "Sistema envía correo de confirmación a cliente con: número de reserva, detalles del alojamiento, fechas, precio, instrucciones de check-in",
+          "Sistema genera enlace a formulario TRA (Google Forms o similar) y lo incluye en correo",
+          "Sistema registra envío de correo en log de auditoría",
+          "Usuario recibe correo en máximo 5 minutos con toda la información necesaria"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Inventario vacío: mostrar mensaje No hay datos para exportar",
-          "Filtros activos: incluir nota en Excel indicando que es exportación filtrada",
-          "Caracteres especiales en nombres: asegurar codificación UTF-8 correcta"
+          "Email del cliente rechazado: reintentar envío hasta 3 veces con intervalo de 1 minuto",
+          "Formulario TRA no disponible: incluir enlace alternativo o instrucciones manuales en correo",
+          "Cliente no recibe correo: proporcionar opción de reenvío desde panel de confirmación"
         ]
       },
       {
         "id": "FLOW-06",
-        "rf_ref": "RF-01",
-        "name": "Editar Producto Existente",
+        "rf_ref": "RF-06, RF-07",
+        "name": "Gestión de Reservas en Panel de Administración",
         "steps": [
-          "Administrador en tabla de inventario hace clic en un producto",
-          "Sistema abre modal de edición con campos pre-llenados",
-          "Usuario modifica campos deseados (nombre, precio, cantidad, categoría, stock mínimo)",
-          "Usuario hace clic en Guardar Cambios",
-          "Sistema valida cambios y actualiza producto en base de datos",
-          "Modal se cierra y tabla se actualiza reflejando cambios"
+          "Administrador accede a panel con credenciales seguras",
+          "Sistema muestra vista de calendario con todas las reservas de todas las sedes",
+          "Administrador visualiza reservas por color según estado (confirmada, pendiente pago, cancelada)",
+          "Sistema sincroniza en tiempo real reservas de canal directo y OTAs (Airbnb, Booking, Expedia)",
+          "Administrador puede hacer clic en reserva para ver detalles completos del cliente",
+          "Administrador puede cambiar estado de reserva, agregar notas o enviar mensajes al cliente"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Intento de cambiar nombre a uno duplicado: mostrar error",
-          "Cambio de cantidad dispara alerta: mostrar notificación informativa",
-          "Usuario cancela edición: descartar cambios sin guardar"
+          "Conflicto de overbooking detectado: sistema alerta automáticamente y bloquea reserva conflictiva",
+          "OTA no sincroniza a tiempo: mostrar indicador de sincronización pendiente y permitir sincronización manual",
+          "Múltiples administradores editando simultáneamente: implementar bloqueo optimista con notificación de cambios"
         ]
       },
       {
         "id": "FLOW-07",
-        "rf_ref": "RF-02",
-        "name": "Cerrar Sesión",
+        "rf_ref": "RF-08",
+        "name": "Almacenamiento Centralizado de Datos",
         "steps": [
-          "Administrador hace clic en menú de usuario (esquina superior derecha)",
-          "Sistema muestra opción Cerrar Sesión",
-          "Usuario confirma acción",
-          "Sistema destruye sesión y redirige a pantalla de login",
-          "Mensaje de confirmación: Sesión cerrada correctamente"
+          "Sistema recibe datos de cliente desde formulario de reserva",
+          "Sistema encripta datos sensibles (tarjeta de crédito, documento de identidad) antes de almacenar",
+          "Sistema almacena en base de datos centralizada: perfil de cliente, historial de reservas, preferencias",
+          "Sistema vincula datos de cliente con reservas de múltiples canales (OTAs y directo)",
+          "Administrador puede acceder a perfil de cliente consolidado desde panel",
+          "Sistema mantiene auditoría de accesos a datos sensibles para cumplimiento normativo"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Cierre de sesión por inactividad: redirigir automáticamente con mensaje",
-          "Usuario cierra navegador: sesión se destruye en servidor"
+          "Cliente intenta registrarse con email duplicado: mostrar opción de vincular con perfil existente",
+          "Datos incompletos en OTA: permitir completar perfil en portal para futuras reservas",
+          "Solicitud de eliminación de datos (GDPR): sistema marca datos como eliminados lógicamente y no los expone"
         ]
       },
       {
         "id": "FLOW-08",
-        "rf_ref": "RF-03",
-        "name": "Configurar Stock Mínimo por Producto",
+        "rf_ref": "RF-07",
+        "name": "Sincronización en Tiempo Real de Disponibilidad",
         "steps": [
-          "Durante registro de producto (FLOW-02) o edición (FLOW-06), usuario ingresa valor de stock mínimo",
-          "Campo Stock Mínimo es obligatorio con validación: número positivo o cero",
-          "Sistema almacena valor en base de datos asociado al producto",
-          "En Dashboard, sistema usa este valor para comparar con cantidad actual",
-          "Usuario puede editar stock mínimo en cualquier momento desde modal de edición"
+          "Sistema establece conexión con APIs de OTAs (Airbnb, Booking, Expedia) mediante webhooks",
+          "Cuando se realiza reserva en OTA, webhook notifica al sistema central",
+          "Sistema actualiza disponibilidad del alojamiento en base de datos en máximo 30 segundos",
+          "Sistema notifica a todos los clientes con sesión activa sobre cambios de disponibilidad",
+          "Calendario en portal web se actualiza automáticamente sin recargar página",
+          "Sistema previene overbooking bloqueando fechas ya reservadas en otros canales"
         ],
         "happy_path": true,
         "edge_cases": [
-          "Stock mínimo mayor que cantidad actual: generar alerta inmediatamente",
-          "Stock mínimo = cantidad actual: no generar alerta pero marcar como crítico"
+          "Webhook de OTA falla: sistema reintenta cada 5 minutos hasta 10 intentos",
+          "Sincronización atrasada: mostrar indicador visual de 'datos actualizándose' en calendario",
+          "Conflicto de reservas simultáneas: sistema aplica timestamp para determinar cuál se procesa primero"
         ]
       }
     ],
     "screens_rich": [
       {
         "id": "SCR-01",
-        "name": "Pantalla de Login",
-        "purpose": "Autenticar administrador con credenciales para acceso exclusivo a la aplicación",
+        "name": "Página de Inicio - Listado de Alojamientos",
+        "purpose": "Mostrar catálogo de alojamientos disponibles con información resumida para que usuarios exploren opciones",
         "components": [
-          "Logo o título de aplicación centrado en header",
-          "Campo de entrada Usuario (placeholder: Ingrese su usuario)",
-          "Campo de entrada Contraseña (tipo password, placeholder: Ingrese su contraseña)",
-          "Botón Ingresar (primario, ancho completo)",
-          "Mensaje de error dinámico (rojo, aparece si credenciales inválidas)",
-          "Pie de página con información de copyright o versión"
+          "Header con logo, navegación (Inicio, Alojamientos, Contacto), ícono de usuario",
+          "Banner hero con imagen de fondo y CTA 'Buscar Alojamiento'",
+          "Filtros horizontales: ubicación, tipo de alojamiento, rango de precio, capacidad",
+          "Grid de tarjetas de alojamiento (2 columnas en móvil, 3 en tablet, 4 en desktop) con imagen, nombre, precio/noche, rating, botón 'Ver Detalles'",
+          "Paginación o scroll infinito para cargar más alojamientos",
+          "Footer con información de contacto, redes sociales, política de privacidad"
         ],
         "states": [
-          "Estado inicial: campos vacíos, botón deshabilitado",
-          "Estado con datos: campos completados, botón habilitado",
-          "Estado de error: mensaje de error visible, campos resaltados en rojo",
-          "Estado de carga: botón muestra spinner, campos deshabilitados"
+          "Estado normal: todos los alojamientos cargados y filtros disponibles",
+          "Estado de carga: skeleton loaders en tarjetas mientras se cargan imágenes",
+          "Estado vacío: mensaje 'No hay alojamientos disponibles con estos filtros' con opción de limpiar filtros",
+          "Estado de error: mensaje 'Error al cargar alojamientos, intenta de nuevo' con botón de reintentar"
         ]
       },
       {
         "id": "SCR-02",
-        "name": "Dashboard Principal",
-        "purpose": "Mostrar inventario completo con opciones de filtrado, búsqueda, alertas y acciones de gestión",
+        "name": "Detalles del Alojamiento",
+        "purpose": "Mostrar información completa del alojamiento y permitir acceso al calendario de disponibilidad",
         "components": [
-          "Header con logo, título Inventario y menú de usuario (nombre + ícono logout)",
-          "Barra de búsqueda por nombre de producto (placeholder: Buscar producto...)",
-          "Dropdown de filtro por categoría (opción: Todas las categorías)",
-          "Botón Agregar Producto (primario, ícono +)",
-          "Botón Exportar (secundario, ícono descarga)",
-          "Indicador de alertas (badge rojo con número de productos en alerta)",
-          "Tabla de inventario con columnas: Nombre, Precio, Cantidad, Categoría, Stock Mínimo, Acciones",
-          "Fila de tabla con ícono de alerta si cantidad < stock mínimo"
+          "Header con navegación y botón de regreso",
+          "Galería de fotos con vista principal grande y miniaturas desplazables",
+          "Nombre del alojamiento, ubicación, rating y número de reseñas",
+          "Descripción detallada con secciones: Acerca de, Amenidades, Política de cancelación",
+          "Mapa interactivo con ubicación del alojamiento",
+          "Sección de reseñas de clientes anteriores",
+          "Botón flotante o fijo 'Consultar Disponibilidad' que lleva al calendario"
         ],
         "states": [
-          "Estado normal: tabla con productos, sin alertas",
-          "Estado con alertas: badge rojo visible, filas con alerta resaltadas",
-          "Estado vacío: mensaje Ningún producto registrado, botón para agregar",
-          "Estado de búsqueda sin resultados: No se encontraron productos"
+          "Estado normal: toda la información cargada y accesible",
+          "Estado de carga: skeleton loaders en galería y descripción",
+          "Estado sin disponibilidad: mostrar mensaje 'Próximamente disponible' con opción de notificación",
+          "Estado de error en galería: mostrar placeholders para imágenes no cargadas"
         ]
       },
       {
         "id": "SCR-03",
-        "name": "Modal de Registro/Edición de Producto",
-        "purpose": "Permitir crear o editar productos con validación de campos obligatorios",
+        "name": "Calendario de Disponibilidad y Selección de Fechas",
+        "purpose": "Permitir que usuarios consulten disponibilidad en tiempo real y seleccionen fechas de check-in y check-out",
         "components": [
-          "Título modal: Agregar Producto o Editar Producto",
-          "Campo Nombre (texto, obligatorio, validación: no duplicado)",
-          "Campo Precio (número decimal, obligatorio, validación: >= 0)",
-          "Campo Cantidad (número entero, obligatorio, validación: >= 0)",
-          "Dropdown Categoría (obligatorio, opción para crear nueva categoría)",
-          "Campo Stock Mínimo (número entero, obligatorio, validación: >= 0)",
-          "Botón Guardar (primario)",
-          "Botón Cancelar (secundario)"
+          "Encabezado con nombre del alojamiento y precio/noche",
+          "Calendario interactivo de 2 meses con navegación anterior/siguiente",
+          "Días disponibles en verde, no disponibles en gris, seleccionados en azul",
+          "Selector de cantidad de noches con validación de mínimo",
+          "Resumen de precios: subtotal, impuestos, total",
+          "Botón 'Continuar a Reserva' habilitado solo si fechas válidas están seleccionadas",
+          "Indicador de sincronización en tiempo real (ej: 'Actualizado hace 2 minutos')"
         ],
         "states": [
-          "Estado vacío: campos sin datos, botón Guardar deshabilitado",
-          "Estado con datos válidos: botón Guardar habilitado",
-          "Estado con error de validación: campo resaltado en rojo con mensaje de error",
-          "Estado de carga: botón muestra spinner, campos deshabilitados"
+          "Estado normal: calendario cargado con disponibilidad actualizada",
+          "Estado de carga: skeleton loader del calendario",
+          "Estado de sincronización: indicador visual de actualización en progreso",
+          "Estado sin fechas seleccionadas: botón 'Continuar' deshabilitado",
+          "Estado de conflicto: alerta si fechas se vuelven no disponibles durante selección"
         ]
       },
       {
         "id": "SCR-04",
-        "name": "Modal de Alerta de Stock Mínimo",
-        "purpose": "Mostrar detalles de productos con stock por debajo del mínimo configurado",
+        "name": "Formulario de Reserva (5 Pasos)",
+        "purpose": "Capturar datos del cliente y opciones adicionales en flujo paso a paso",
         "components": [
-          "Título: Alerta de Stock Bajo",
-          "Nombre del producto (texto destacado)",
-          "Cantidad actual (número en rojo)",
-          "Stock mínimo configurado (número en gris)",
-          "Diferencia: X unidades faltantes (cálculo automático)",
-          "Campo para actualizar cantidad (opcional, número entero)",
-          "Botón Actualizar Cantidad (secundario, solo si campo modificado)",
-          "Botón Cerrar (primario)"
+          "Indicador de progreso: paso X de 5 con barra visual",
+          "Paso 1 - Datos Personales: campos nombre, email, teléfono, país, con validación en tiempo real",
+          "Paso 2 - Información de Huéspedes: cantidad de personas, edades de menores, nombre del huésped principal",
+          "Paso 3 - Opciones Adicionales: checkboxes para desayuno, tours, servicios especiales con precios",
+          "Paso 4 - Resumen de Reserva: tabla con detalles, fechas, precio desglosado, política de cancelación",
+          "Paso 5 - Confirmación: botón 'Proceder al Pago' y enlace 'Volver a Editar'",
+          "Botones de navegación: Anterior, Siguiente, con validación antes de avanzar"
         ],
         "states": [
-          "Estado de visualización: solo lectura de datos",
-          "Estado de edición: campo de cantidad habilitado para modificación",
-          "Estado de carga: botón Actualizar muestra spinner"
+          "Estado normal: paso actual con campos vacíos o prellenados",
+          "Estado de validación: errores en rojo bajo campos inválidos",
+          "Estado de carga: spinner mientras se valida información",
+          "Estado completado: checkmark en pasos anteriores completados",
+          "Estado de sesión expirada: mensaje de alerta con opción de reiniciar"
         ]
       },
       {
         "id": "SCR-05",
-        "name": "Modal de Exportación",
-        "purpose": "Permitir seleccionar opciones de exportación del inventario a Excel",
+        "name": "Pasarela de Pago (BOLD)",
+        "purpose": "Procesar pago de forma segura mediante integración con BOLD",
         "components": [
-          "Título: Exportar Inventario",
-          "Radio button Exportar Todo (seleccionado por defecto)",
-          "Radio button Exportar Filtrado (solo si hay filtros activos)",
-          "Texto informativo: Exportar Todo incluye todos los productos",
-          "Texto informativo: Exportar Filtrado incluye solo productos que coinciden con búsqueda y categoría",
-          "Botón Descargar (primario)",
-          "Botón Cancelar (secundario)"
+          "Resumen de monto a pagar con desglose de costos",
+          "Opciones de método de pago: tarjeta de crédito/débito, transferencia bancaria, billetera digital",
+          "Formulario seguro de BOLD embebido o redireccionado (según integración)",
+          "Campos de tarjeta: número, fecha vencimiento, CVV, nombre del titular",
+          "Checkbox de términos y condiciones con enlace a política",
+          "Botón 'Pagar Ahora' y enlace 'Cancelar y Volver'",
+          "Indicador de seguridad: badge de PCI DSS y candado SSL"
         ],
         "states": [
-          "Estado sin filtros: solo opción Exportar Todo disponible",
-          "Estado con filtros: ambas opciones disponibles",
-          "Estado de carga: botón Descargar muestra spinner"
+          "Estado normal: formulario listo para ingresar datos de pago",
+          "Estado de procesamiento: spinner con mensaje 'Procesando pago...'",
+          "Estado de éxito: pantalla de confirmación con número de reserva",
+          "Estado de error: mensaje de rechazo con motivo y opción de reintentar",
+          "Estado de timeout: mensaje de error con instrucciones de contacto"
         ]
       },
       {
         "id": "SCR-06",
-        "name": "Menú de Usuario",
-        "purpose": "Proporcionar acceso rápido a opciones de usuario y cierre de sesión",
+        "name": "Panel de Administración - Calendario de Reservas",
+        "purpose": "Gestionar todas las reservas de múltiples sedes y canales en una vista centralizada",
         "components": [
-          "Nombre de usuario (texto)",
-          "Ícono de usuario (avatar genérico)",
-          "Opción Cerrar Sesión (con ícono de logout)",
-          "Separador visual"
+          "Header con logo, nombre de usuario, botón de logout",
+          "Selector de sede: dropdown para cambiar entre sedes (si aplica)",
+          "Calendario de mes completo con vista de reservas por color según estado",
+          "Leyenda de colores: confirmada (verde), pendiente pago (amarillo), cancelada (rojo), OTA (azul)",
+          "Vista de lista alternativa: tabla con columnas Fecha, Alojamiento, Cliente, Estado, Acciones",
+          "Filtros: por estado, por alojamiento, por rango de fechas, por canal (directo/OTA)",
+          "Botón de sincronización manual de OTAs con indicador de última sincronización",
+          "Detalle de reserva en modal: datos del cliente, historial de comunicación, opciones de edición"
         ],
         "states": [
-          "Estado cerrado: solo ícono visible",
-          "Estado abierto: menú desplegable visible con opciones"
+          "Estado normal: calendario cargado con todas las reservas visibles",
+          "Estado de carga: skeleton loaders en calendario",
+          "Estado de sincronización: indicador de sincronización en progreso",
+          "Estado de conflicto: alerta visual de overbooking detectado",
+          "Estado de filtros aplicados: mostrar cantidad de resultados y opción de limpiar filtros"
         ]
       }
     ],
     "wireframes_rich": [
       {
         "screen_ref": "SCR-01",
-        "layout": "Pantalla centrada en viewport. Header con logo/título (altura 60px, fondo gris claro). Body con contenedor blanco centrado (ancho máx 400px) con padding 40px. Dentro: título Iniciar Sesión (h2), campo Usuario (ancho 100%, altura 40px, margin-bottom 16px), campo Contraseña (ancho 100%, altura 40px, margin-bottom 24px), botón Ingresar (ancho 100%, altura 44px, fondo azul primario). Debajo: área para mensaje de error (altura 40px, color rojo, inicialmente oculta). Footer con texto copyright (altura 40px, fondo gris claro, texto centrado).",
+        "layout": "Header fijo en top con logo a la izquierda (20% ancho), navegación centrada (60%), ícono usuario derecha (20%). Banner hero full-width con imagen de fondo y overlay oscuro, CTA centrado. Filtros horizontales scrolleables debajo del banner. Grid de tarjetas en contenedor con padding, 2 columnas en móvil (100% ancho cada una), 3 en tablet, 4 en desktop. Cada tarjeta: imagen 100% ancho, nombre y precio en overlay inferior, rating y botón 'Ver Detalles' debajo. Footer full-width con 3 columnas de información.",
         "interactions": [
-          "Click en campo Usuario: focus state con borde azul",
-          "Click en campo Contraseña: focus state con borde azul",
-          "Validación en tiempo real: botón Ingresar se habilita cuando ambos campos tienen contenido",
-          "Click en botón Ingresar: spinner aparece, campos se deshabilitan",
-          "Error de credenciales: mensaje de error aparece en rojo, campos se resaltan"
+          "Hover en tarjeta: elevación (shadow) y zoom suave de imagen",
+          "Click en 'Ver Detalles': navega a SCR-02 con animación de slide",
+          "Cambio de filtro: actualiza grid con transición suave, muestra loader mientras carga",
+          "Scroll infinito: carga más tarjetas automáticamente al llegar al final",
+          "Click en logo: regresa a inicio"
         ]
       },
       {
         "screen_ref": "SCR-02",
-        "layout": "Header fijo (altura 70px, fondo azul oscuro, color blanco): logo/título a la izquierda, menú de usuario a la derecha. Body con padding 20px. Sección de controles (altura 80px): barra de búsqueda (ancho 40%, altura 40px), dropdown categoría (ancho 25%, altura 40px), botón Agregar Producto (ancho 15%, altura 40px), botón Exportar (ancho 15%, altura 40px). Indicador de alertas (badge rojo, posicionado arriba del botón Exportar). Tabla de inventario (ancho 100%, filas con altura 50px): encabezados en gris claro, filas alternadas blanco/gris muy claro. Columnas: Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10% con ícono editar). Filas con alerta tienen fondo amarillo claro y ícono de alerta rojo.",
+        "layout": "Header con botón de regreso y navegación. Galería de fotos: imagen principal 100% ancho (altura 400px en desktop, 300px en móvil), miniaturas debajo en scroll horizontal (5-6 visibles). Nombre, ubicación y rating en sección fija. Descripción en acordeón expandible (Acerca de, Amenidades, Política). Mapa interactivo 100% ancho (altura 300px). Reseñas en carrusel o lista scrolleable. Botón flotante 'Consultar Disponibilidad' en esquina inferior derecha (sticky en móvil).",
         "interactions": [
-          "Typing en barra de búsqueda: tabla se filtra en tiempo real",
-          "Click en dropdown categoría: lista desplegable con opciones",
-          "Click en opción categoría: tabla se filtra, dropdown muestra selección",
-          "Click en botón Agregar Producto: modal SCR-03 se abre",
-          "Click en botón Exportar: modal SCR-05 se abre",
-          "Click en badge de alertas: scroll a primera fila con alerta",
-          "Click en ícono editar en fila: modal SCR-03 se abre con datos pre-llenados",
-          "Click en fila con alerta: modal SCR-04 se abre con detalles"
+          "Click en miniatura: cambia imagen principal con transición suave",
+          "Click en acordeón: expande/contrae sección con animación",
+          "Hover en mapa: muestra popup con dirección exacta",
+          "Click en 'Consultar Disponibilidad': navega a SCR-03 con scroll suave",
+          "Swipe en galería (móvil): navega entre fotos"
         ]
       },
       {
         "screen_ref": "SCR-03",
-        "layout": "Modal centrado en viewport (ancho 500px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Agregar Producto o Editar Producto (h3). Body modal (padding 24px): campos apilados verticalmente con margin-bottom 16px. Campo Nombre (ancho 100%, altura 40px, placeholder gris). Campo Precio (ancho 48%, altura 40px, inline con Campo Cantidad). Campo Cantidad (ancho 48%, altura 40px, inline con Campo Precio). Dropdown Categoría (ancho 100%, altura 40px). Campo Stock Mínimo (ancho 100%, altura 40px). Área de error (altura 30px, color rojo, inicialmente oculta). Footer modal (altura 60px, borde superior gris, padding 16px): botón Guardar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+        "layout": "Header con nombre del alojamiento y precio/noche. Calendario de 2 meses lado a lado (1 mes en móvil) con navegación anterior/siguiente. Días en grid 7 columnas, colores según disponibilidad. Debajo del calendario: selector de cantidad de noches con input numérico. Resumen de precios en tarjeta: subtotal, impuestos, total (fuente grande). Botón 'Continuar a Reserva' full-width o 50% ancho en desktop. Indicador de sincronización en pequeño texto gris.",
         "interactions": [
-          "Click en campo: focus state con borde azul",
-          "Typing en campo Nombre: validación en tiempo real, error si duplicado",
-          "Typing en campo Precio: solo números decimales permitidos",
-          "Typing en campo Cantidad: solo números enteros permitidos",
-          "Click en dropdown Categoría: lista desplegable con opción crear nueva",
-          "Validación en tiempo real: botón Guardar se habilita cuando todos campos válidos",
-          "Click en botón Guardar: spinner aparece, campos se deshabilitan",
-          "Click en botón Cancelar: modal se cierra sin guardar"
+          "Click en día disponible: selecciona check-in, resalta días disponibles para check-out",
+          "Click en segundo día: completa selección, calcula precio automáticamente",
+          "Cambio de cantidad de noches: actualiza precio en tiempo real",
+          "Hover en día: muestra tooltip con precio de esa noche",
+          "Click en 'Continuar': valida fechas y navega a SCR-04 con animación"
         ]
       },
       {
         "screen_ref": "SCR-04",
-        "layout": "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior rojo): título Alerta de Stock Bajo (h3, color rojo). Body modal (padding 24px): nombre producto (h4, color rojo, margin-bottom 16px). Fila: etiqueta Cantidad Actual (gris) + número en rojo (tamaño grande). Fila: etiqueta Stock Mínimo (gris) + número en gris. Fila: etiqueta Diferencia (gris) + número en rojo (X unidades faltantes). Campo Actualizar Cantidad (ancho 100%, altura 40px, margin-top 24px, inicialmente deshabilitado). Footer modal (altura 60px, borde superior gris, padding 16px): botón Actualizar Cantidad (ancho 45%, altura 40px, fondo naranja, inicialmente deshabilitado), botón Cerrar (ancho 45%, altura 40px, fondo gris).",
+        "layout": "Indicador de progreso en top (paso X de 5 con barra visual). Contenedor central con formulario del paso actual. Paso 1: 4 campos en columna (nombre, email, teléfono, país) con labels arriba. Paso 2: cantidad de personas (selector), edades (inputs dinámicos), nombre huésped. Paso 3: checkboxes de opciones con precios a la derecha. Paso 4: tabla con detalles de reserva, precios desglosados, política en acordeón. Paso 5: resumen final con botón 'Proceder al Pago'. Botones Anterior/Siguiente en bottom, full-width en móvil.",
         "interactions": [
-          "Click en campo Actualizar Cantidad: se habilita para edición",
-          "Typing en campo: botón Actualizar Cantidad se habilita",
-          "Click en botón Actualizar Cantidad: spinner aparece, campo se deshabilita",
-          "Click en botón Cerrar: modal se cierra"
+          "Cambio de cantidad de personas: muestra/oculta campos de edades dinámicamente",
+          "Click en checkbox de opción: suma precio al total en tiempo real",
+          "Validación en tiempo real: muestra error en rojo bajo campo inválido",
+          "Click en 'Siguiente': valida paso actual, muestra spinner, avanza si es válido",
+          "Click en 'Anterior': regresa sin perder datos",
+          "Click en 'Proceder al Pago': navega a SCR-05"
         ]
       },
       {
         "screen_ref": "SCR-05",
-        "layout": "Modal centrado en viewport (ancho 450px, fondo blanco, border-radius 8px, box-shadow). Header modal (altura 50px, borde inferior gris): título Exportar Inventario (h3). Body modal (padding 24px): radio button Exportar Todo (seleccionado por defecto) + texto explicativo (gris, tamaño pequeño). Radio button Exportar Filtrado (solo si hay filtros activos) + texto explicativo (gris, tamaño pequeño). Separador visual (línea gris, margin 16px 0). Texto informativo: Formato: Excel (.xlsx) con columnas: ID, Nombre, Precio, Cantidad, Categoría, Stock Mínimo. Footer modal (altura 60px, borde superior gris, padding 16px): botón Descargar (ancho 45%, altura 40px, fondo azul), botón Cancelar (ancho 45%, altura 40px, fondo gris).",
+        "layout": "Resumen de pago en tarjeta superior: monto total en fuente grande, desglose de costos en tabla pequeña. Opciones de método de pago en radio buttons (tarjeta, transferencia, billetera). Formulario de BOLD embebido o iframe debajo (campos de tarjeta en grid 2 columnas: número full-width, fecha y CVV lado a lado, nombre titular full-width). Checkbox de términos con enlace. Botón 'Pagar Ahora' full-width en color primario. Enlace 'Cancelar' en gris debajo. Badge de seguridad en footer pequeño.",
         "interactions": [
-          "Click en radio button Exportar Todo: selecciona opción",
-          "Click en radio button Exportar Filtrado: selecciona opción",
-          "Click en botón Descargar: spinner aparece, descarga inicia",
-          "Click en botón Cancelar: modal se cierra"
+          "Selección de método de pago: muestra formulario correspondiente con transición suave",
+          "Validación de campos de tarjeta: en tiempo real, muestra error en rojo",
+          "Click en 'Pagar Ahora': deshabilita botón, muestra spinner, envía datos a BOLD",
+          "Respuesta exitosa: navega a pantalla de confirmación con número de reserva",
+          "Respuesta de error: muestra alerta con motivo y opción de reintentar",
+          "Click en 'Cancelar': regresa a SCR-04 sin perder datos"
         ]
       },
       {
         "screen_ref": "SCR-06",
-        "layout": "Menú desplegable posicionado en esquina superior derecha (ancho 200px, fondo blanco, border-radius 4px, box-shadow). Contenedor con padding 12px. Fila: ícono usuario + nombre usuario (texto gris, tamaño pequeño). Separador visual (línea gris, margin 8px 0). Opción Cerrar Sesión (altura 40px, padding 8px, ícono logout + texto, hover: fondo gris claro).",
+        "layout": "Header con logo, selector de sede (dropdown), nombre de usuario, logout. Filtros horizontales debajo: estado (dropdown), alojamiento (dropdown), rango de fechas (date picker), canal (radio buttons). Botón de sincronización manual con indicador de última sincronización. Calendario de mes completo (grid 7 columnas, 6 filas) con reservas como bloques de color. Leyenda de colores en sidebar izquierdo (20% ancho en desktop, colapsable en móvil). Vista de lista alternativa con toggle: tabla con columnas Fecha, Alojamiento, Cliente, Estado, Acciones (botón de detalles). Modal de detalles de reserva: datos del cliente, historial, opciones de edición.",
         "interactions": [
-          "Click en ícono usuario en header: menú se abre",
-          "Click en opción Cerrar Sesión: confirmación modal o redireccionamiento directo a login",
-          "Click fuera del menú: menú se cierra"
+          "Click en reserva en calendario: abre modal de detalles con animación",
+          "Click en filtro: actualiza calendario con transición suave",
+          "Click en botón de sincronización: muestra spinner, sincroniza OTAs, actualiza calendario",
+          "Toggle de vista: cambia entre calendario y lista",
+          "Click en 'Editar' en modal: permite cambiar estado, agregar notas, enviar mensaje",
+          "Detección de conflicto: muestra alerta visual en rojo si hay overbooking"
         ]
       }
     ],
     "decisions_rich": [
       {
-        "decision": "Autenticación basada en sesión con credenciales usuario/contraseña",
-        "rationale": "Cumple RF-05 con enfoque simple y seguro. Sesiones en servidor evitan exposición de credenciales en cliente. Adecuado para un único rol (administrador) en esta fase.",
+        "decision": "Flujo de reserva en 5 pasos en lugar de formulario único largo",
+        "rationale": "Cumple con RNF-04 (máximo 5 pasos) y mejora UX en móvil al reducir scroll. Permite validación progresiva y abandono controlado. Indicador de progreso mantiene usuario orientado.",
         "alternatives_rejected": [
-          "OAuth/SSO: complejidad innecesaria para un único usuario administrativo",
-          "Token JWT: requiere gestión adicional de refresh tokens, no necesario aquí"
+          "Formulario de una sola página: excede RNF-04 y genera scroll excesivo en móvil, aumenta tasa de abandono",
+          "Flujo de 7+ pasos: viola RNF-04 explícitamente y fatiga al usuario"
         ]
       },
       {
-        "decision": "Tabla como componente principal para visualizar inventario en lugar de tarjetas",
-        "rationale": "Permite comparación rápida de múltiples atributos (precio, cantidad, categoría) en una sola vista. Facilita identificación de alertas de stock. Escalable a 1000+ productos sin degradación visual.",
+        "decision": "Calendario interactivo con actualización en tiempo real (máximo 30 segundos latencia)",
+        "rationale": "Cumple con RNF-03 y RF-07. Previene overbooking mediante sincronización de webhooks. Indicador visual de sincronización comunica estado al usuario.",
         "alternatives_rejected": [
-          "Tarjetas (cards): requieren scroll vertical excesivo, dificulta comparación de datos",
-          "Gráficos: no adecuados para gestión operativa de inventario"
+          "Actualización manual: requiere acción del usuario, no previene overbooking",
+          "Actualización cada 5 minutos: excede latencia máxima de 30 segundos especificada en RNF-03"
         ]
       },
       {
-        "decision": "Alertas de stock mínimo como indicadores visuales en tabla (badge + fila resaltada) en lugar de notificaciones push",
-        "rationale": "Aplicación web sin capacidad de notificaciones push nativas. Indicadores visuales en tabla son suficientes para administrador que accede regularmente. Cumple RNF-01 (accesibilidad web).",
+        "decision": "Panel de administración con vista de calendario + lista alternativa para gestión flexible",
+        "rationale": "Cumple con RNF-06 (intuitivo para equipo sin experiencia técnica). Calendario visual es intuitivo, lista permite búsqueda y filtrado avanzado. Ambas vistas sincronizadas.",
         "alternatives_rejected": [
-          "Notificaciones push: requiere service workers, complejidad adicional",
-          "Email: requiere configuración SMTP, fuera de scope de UX"
+          "Solo vista de lista: menos intuitiva para visualizar disponibilidad de múltiples alojamientos",
+          "Solo vista de calendario: dificulta búsqueda de reservas específicas y filtrado"
         ]
       },
       {
-        "decision": "Exportación a Excel como descarga directa sin vista previa",
-        "rationale": "Flujo rápido y directo. Usuario puede abrir archivo descargado en su aplicación de preferencia. Cumple RF-04 sin complejidad adicional de vista previa.",
+        "decision": "Integración de BOLD mediante iframe seguro en SCR-05 en lugar de redirección externa",
+        "rationale": "Mantiene experiencia dentro del portal (mejor UX), cumple con RNF-01 (PCI DSS) al no exponer datos sensibles en URL. Permite captura de confirmación mediante webhook.",
         "alternatives_rejected": [
-          "Vista previa en modal: añade paso innecesario, ralentiza flujo",
-          "Envío por email: requiere configuración SMTP, fuera de scope"
+          "Redirección a BOLD: interrumpe experiencia, dificulta captura de confirmación, requiere manejo de retorno",
+          "Integración de API directa: requiere almacenamiento de credenciales en servidor, mayor riesgo de seguridad"
         ]
       },
       {
-        "decision": "Modal para registro/edición de productos en lugar de página separada",
-        "rationale": "Mantiene contexto del inventario visible. Flujo más rápido para crear/editar múltiples productos. Reduce navegación innecesaria.",
+        "decision": "Almacenamiento centralizado con encriptación de datos sensibles en reposo y tránsito",
+        "rationale": "Cumple con RNF-01 (PCI DSS) y RF-08. Permite consolidación de reservas de múltiples canales. Auditoría de accesos para cumplimiento normativo.",
         "alternatives_rejected": [
-          "Página separada: requiere navegación adicional, contexto perdido",
-          "Edición inline en tabla: dificulta validación y manejo de errores"
+          "Almacenamiento distribuido por OTA: imposibilita consolidación, aumenta complejidad, riesgo de inconsistencia",
+          "Sin encriptación: viola RNF-01 y expone datos sensibles"
         ]
       },
       {
-        "decision": "Stock mínimo como campo obligatorio durante registro de producto",
-        "rationale": "Asegura que todos los productos tengan configuración de alerta desde el inicio. Evita productos sin alertas por olvido. Cumple supuesto de configurabilidad por producto.",
+        "decision": "Confirmación automática por correo en máximo 5 minutos con enlace a formulario TRA",
+        "rationale": "Cumple con RNF-07 y RF-05, RF-09. Automatización reduce carga manual del equipo (5 personas). Enlace a TRA en correo simplifica flujo para cliente.",
         "alternatives_rejected": [
-          "Stock mínimo opcional: algunos productos quedarían sin alertas",
-          "Stock mínimo global: no permite granularidad por producto"
+          "Confirmación manual: requiere intervención humana, incumple RNF-07, no escala con crecimiento de 300%",
+          "TRA como paso adicional en portal: aumenta pasos de reserva, viola RNF-04"
         ]
       }
     ],
-    "figma_prompt": "Crea un sistema de gestión de inventario web con 6 pantallas principales. PANTALLA 1 - Login: Diseña una pantalla centrada con logo/título en header (60px, gris claro), contenedor blanco (400px ancho) con campos Usuario y Contraseña (40px altura, placeholder gris), botón Ingresar azul (44px altura, ancho completo), área de error rojo (inicialmente oculta), footer gris con copyright. Estados: inicial (botón deshabilitado), con datos (botón habilitado), error (campos resaltados rojo, mensaje visible), carga (spinner en botón). PANTALLA 2 - Dashboard: Header azul oscuro fijo (70px) con logo izquierda, menú usuario derecha. Body: barra búsqueda (40% ancho, 40px altura), dropdown categoría (25%, 40px), botón Agregar Producto azul (15%, 40px), botón Exportar gris (15%, 40px). Badge rojo con número de alertas sobre botón Exportar. Tabla inventario (100% ancho): columnas Nombre (30%), Precio (15%), Cantidad (15%), Categoría (15%), Stock Mínimo (15%), Acciones (10%). Filas 50px altura, alternadas blanco/gris claro. Filas con alerta: fondo amarillo claro, ícono alerta rojo. Estados: normal, con alertas, vacío (mensaje centrado), sin resultados búsqueda. PANTALLA 3 - Modal Producto: Centrado (500px ancho), header con título Agregar/Editar Producto (50px, borde gris), body (padding 24px): campos apilados Nombre (100%, 40px), Precio (48%, 40px) + Cantidad (48%, 40px) inline, Categoría dropdown (100%, 40px), Stock Mínimo (100%, 40px). Área error rojo (30px, oculta). Footer (60px, borde gris): botón Guardar azul (45%, 40px), botón Cancelar gris (45%, 40px). Estados: vacío (Guardar deshabilitado), válido (Guardar habilitado), error (campo resaltado rojo), carga (spinner). PANTALLA 4 - Modal Alerta Stock: Centrado (450px ancho), header rojo (50px): título Alerta de Stock Bajo. Body (padding 24px): nombre producto h4 rojo, fila Cantidad Actual (número grande rojo), fila Stock Mínimo (número gris), fila Diferencia (número rojo). Campo Actualizar Cantidad (100%, 40px, deshabilitado inicialmente). Footer (60px): botón Actualizar Cantidad naranja (45%, 40px, deshabilitado), botón Cerrar gris (45%, 40px). PANTALLA 5 - Modal Exportar: Centrado (450px ancho), header gris (50px): título Exportar Inventario. Body (padding 24px): radio Exportar Todo (seleccionado) + texto explicativo gris, radio Exportar Filtrado (si hay filtros) + texto explicativo. Separador gris. Texto informativo formato Excel. Footer (60px): botón Descargar azul (45%, 40px), botón Cancelar gris (45%, 40px). PANTALLA 6 - Menú Usuario: Desplegable (200px ancho, esquina superior derecha), fila nombre usuario (texto gris pequeño), separador gris, opción Cerrar Sesión (40px altura, ícono logout, hover gris claro). INTERACCIONES: Búsqueda filtra tabla en tiempo real. Dropdown categoría filtra tabla. Click Agregar Producto abre modal. Click Exportar abre modal. Click ícono editar abre modal con datos. Click fila alerta abre modal alerta. Click menú usuario abre/cierra menú. Validaciones en tiempo real: botones se habilitan/deshabilitan según estado. Spinners en botones durante carga. Mensajes error en rojo. Usa colores: azul primario (#0066CC), gris claro (#F5F5F5), gris oscuro (#333333), rojo error (#DC3545), naranja alerta (#FF9800), amarillo fondo alerta (#FFF3CD).",
+    "figma_prompt": "Crea un sistema de diseño completo para portal de reservas de glamping con 6 pantallas principales. PANTALLA 1 - Listado de Alojamientos: Header fijo con logo, navegación y usuario. Banner hero full-width con CTA. Filtros horizontales scrolleables (ubicación, tipo, precio, capacidad). Grid responsive: 2 columnas móvil, 3 tablet, 4 desktop. Tarjetas con imagen, nombre, precio/noche, rating, botón 'Ver Detalles'. Footer con 3 columnas. PANTALLA 2 - Detalles del Alojamiento: Galería con imagen principal grande (400px altura desktop) y miniaturas scrolleables. Nombre, ubicación, rating. Acordeones para Acerca de, Amenidades, Política. Mapa interactivo. Reseñas en carrusel. Botón flotante 'Consultar Disponibilidad'. PANTALLA 3 - Calendario de Disponibilidad: Calendario de 2 meses (1 en móvil) con navegación. Días disponibles verde, no disponibles gris, seleccionados azul. Selector de noches. Resumen de precios con subtotal, impuestos, total. Botón 'Continuar a Reserva'. Indicador de sincronización. PANTALLA 4 - Formulario de Reserva (5 Pasos): Indicador de progreso en top. Paso 1: nombre, email, teléfono, país. Paso 2: cantidad personas, edades, nombre huésped. Paso 3: checkboxes de opciones con precios. Paso 4: tabla de detalles y precios. Paso 5: resumen final. Botones Anterior/Siguiente. PANTALLA 5 - Pasarela de Pago BOLD: Resumen de monto con desglose. Radio buttons de métodos de pago. Formulario de tarjeta (número full-width, fecha y CVV lado a lado, nombre titular). Checkbox de términos. Botón 'Pagar Ahora' full-width. Badge de seguridad PCI DSS. PANTALLA 6 - Panel de Administración: Header con selector de sede, usuario, logout. Filtros: estado, alojamiento, fechas, canal. Botón de sincronización manual. Calendario de mes con reservas en bloques de color (verde confirmada, amarillo pendiente, rojo cancelada, azul OTA). Leyenda de colores. Toggle a vista de lista con tabla. Modal de detalles de reserva. ESTILOS: Paleta: primario azul marino (#003366), secundario naranja (#FF6B35), neutros grises. Tipografía: sans-serif moderna (Poppins o Inter). Espaciado: 8px base. Bordes redondeados: 8px. Sombras suaves. Estados: hover con elevación, active con color más oscuro, disabled gris. Validación: error en rojo, éxito en verde. Animaciones: transiciones suaves 300ms. Responsive: breakpoints 320px (móvil), 768px (tablet), 1024px (desktop). Accesibilidad: contraste WCAG AA, labels explícitos, focus visible. INTERACCIONES: Hover en tarjetas: elevación y zoom suave. Click en filtros: actualiza con loader. Validación en tiempo real en formularios. Calendario: click en día selecciona check-in, segundo click check-out, calcula precio automáticamente. Sincronización: indicador visual de actualización. Modal de detalles: abre con animación, permite edición. Todos los botones con feedback visual. Incluye estados de carga (skeleton loaders), error, vacío y éxito.",
     "completed": true
   },
   "architecture": {
-    "style": null,
+    "style": "modular",
     "c4": {
-      "context": "",
-      "container": "",
-      "component": null
+      "context": "Sistema de reservas para Alas Glamping que integra portal web público, panel administrativo, pasarela BOLD, APIs de OTAs (Airbnb, Booking, Expedia) y servicio de correo. Usuarios finales (clientes) acceden al portal para reservar; administradores gestionan reservas en panel; OTAs sincronizan disponibilidad mediante webhooks.",
+      "container": "Frontend Web (React/Vue responsive), Backend API (Node.js/Python), Base de Datos Centralizada (PostgreSQL), Servicio de Colas (Redis/Bull para emails), Pasarela BOLD (integración iframe), APIs OTAs (webhooks entrantes), Servicio de Correo (SendGrid/AWS SES), Almacenamiento de Archivos (S3 para imágenes).",
+      "component": "Capa Frontend: Componentes de Listado, Detalles, Calendario, Formulario 5-pasos, Pasarela BOLD, Panel Admin. Capa Backend: Controladores de Alojamientos, Reservas, Disponibilidad, Pagos, Usuarios; Servicios de Sincronización OTA, Correo, Validación; Repositorios de acceso a datos. Capa BD: Tablas de Alojamientos, Reservas, Clientes, Disponibilidad, Transacciones, Logs de Auditoría."
     },
-    "tech_stack": {},
-    "decisions": [],
-    "mermaid_diagram": "",
-    "db_schema": [],
-    "api_contract": [],
-    "completed": false
+    "tech_stack": {
+      "backend": "Node.js + Express.js (o Python + FastAPI) con arquitectura modular por dominio (alojamientos, reservas, pagos, usuarios)",
+      "frontend": "React 18 + TypeScript + TailwindCSS para responsive design, React Query para sincronización en tiempo real, Zustand para estado global",
+      "database": "PostgreSQL 14+ con replicación para HA, Redis para caché de disponibilidad y colas de jobs",
+      "auth": "JWT con refresh tokens, OAuth2 para panel admin, HTTPS/TLS 1.3 para todas las transacciones",
+      "devops": "Docker + Docker Compose para desarrollo, GitHub Actions para CI/CD, AWS ECS/RDS para producción, CloudFront para CDN de imágenes, Sentry para monitoreo de errores"
+    },
+    "decisions": [
+      "DECISION-01: Arquitectura Modular con separación clara de capas (Frontend, Backend, BD) — Justificación: Permite escalabilidad independiente de cada capa, facilita mantenimiento por equipo pequeño (5 personas), permite agregar nuevas sedes sin rediseño arquitectónico. Cumple RNF-05 (escalabilidad 300%).",
+      "DECISION-02: PostgreSQL como BD centralizada con replicación — Justificación: Soporta JSONB para datos flexibles (amenidades, preferencias), transacciones ACID para integridad de reservas, replicación para HA (RNF-02: 99.5% uptime). Mejor que NoSQL para relaciones complejas entre clientes, reservas, disponibilidad.",
+      "DECISION-03: Redis para caché de disponibilidad y colas de jobs — Justificación: Cumple RNF-03 (máximo 30 segundos latencia) mediante caché en memoria. Colas para procesamiento asincrónico de correos (RNF-07: máximo 5 minutos). Reduce carga en BD.",
+      "DECISION-04: Node.js + Express.js para Backend — Justificación: Ecosistema robusto para APIs REST, manejo eficiente de I/O asincrónico (webhooks de OTAs), librerías maduras para integración BOLD y SendGrid. Fácil de mantener por equipo pequeño.",
+      "DECISION-05: React + TypeScript para Frontend — Justificación: Componentes reutilizables para múltiples pantallas (listado, detalles, calendario, formulario). TypeScript reduce bugs en equipo pequeño. React Query para sincronización en tiempo real de disponibilidad (RNF-03).",
+      "DECISION-06: Integración BOLD mediante iframe seguro en lugar de redirección — Justificación: Mantiene experiencia dentro del portal (mejor UX), no expone datos sensibles en URL (cumple RNF-01 PCI DSS), permite captura de confirmación mediante webhook sin requerer retorno del usuario.",
+      "DECISION-07: Webhooks para sincronización de OTAs en lugar de polling — Justificación: Actualización en tiempo real (RNF-03), reduce carga de servidor, previene overbooking mediante notificación inmediata de cambios en Airbnb/Booking/Expedia.",
+      "DECISION-08: Colas de jobs (Redis Bull) para envío de correos automáticos — Justificación: Cumple RNF-07 (máximo 5 minutos) mediante procesamiento asincrónico, permite reintentos automáticos (hasta 3 intentos), no bloquea flujo de reserva, escala con crecimiento de 300% en volumen.",
+      "DECISION-09: Encriptación de datos sensibles en reposo y tránsito — Justificación: Cumple RNF-01 (PCI DSS). Datos de tarjeta nunca almacenados en servidor (delegados a BOLD). Documento de identidad encriptado con AES-256. HTTPS/TLS 1.3 para todas las transacciones.",
+      "DECISION-10: Tabla de disponibilidad desnormalizada por fecha — Justificación: Permite consultas rápidas de disponibilidad (RNF-03), previene condiciones de carrera mediante locks optimistas, facilita sincronización de OTAs (cada fecha es un registro independiente).",
+      "DECISION-11: Número de reserva único generado en servidor — Justificación: Garantiza unicidad incluso con reservas simultáneas, facilita búsqueda por cliente, cumple con auditoría (logs_auditorias).",
+      "DECISION-12: Logs de auditoría para todas las operaciones sensibles — Justificación: Cumple RNF-01 (cumplimiento normativo), facilita investigación de fraudes, registra accesos a datos de clientes, permite trazabilidad de cambios en reservas.",
+      "DECISION-13: Panel de administración con vistas de calendario + lista — Justificación: Cumple RNF-06 (intuitivo para equipo sin experiencia técnica). Calendario visual es intuitivo para ver disponibilidad, lista permite búsqueda y filtrado avanzado. Ambas sincronizadas en tiempo real.",
+      "DECISION-14: Almacenamiento de imágenes en S3 con CDN CloudFront — Justificación: Reduce carga de servidor, mejora velocidad de carga (RNF-04: responsive design requiere imágenes optimizadas), escalable para múltiples sedes, permite lazy loading en frontend.",
+      "DECISION-15: Tabla sincronizaciones_ota para rastrear estado de integraciones — Justificación: Permite detectar fallos en sincronización, facilita sincronización manual desde panel admin, registra última sincronización para debugging, previene duplicados de reservas.",
+      "DECISION-16: Flujo de 5 pasos en formulario de reserva — Justificación: Cumple RNF-04 (máximo 5 pasos), mejora UX en móvil (menos scroll), permite validación progresiva, reduce tasa de abandono, indicador de progreso mantiene usuario orientado.",
+      "DECISION-17: Generación automática de enlace TRA en correo de confirmación — Justificación: Cumple RF-05 (automatización), reduce carga manual del equipo (5 personas), simplifica flujo para cliente (no requiere pasos adicionales en portal), enlace único por reserva previene acceso no autorizado.",
+      "DECISION-18: JWT con refresh tokens para autenticación de admin — Justificación: Stateless, escalable para múltiples servidores, refresh tokens permiten revocación sin afectar sesiones activas, cumple con seguridad (RNF-01).",
+      "DECISION-19: Docker + GitHub Actions para CI/CD — Justificación: Facilita despliegue consistente en múltiples ambientes, automatiza testing y validación, reduce errores manuales, permite rollback rápido en caso de fallos.",
+      "DECISION-20: Sentry para monitoreo de errores en producción — Justificación: Detecta bugs en tiempo real, facilita debugging remoto, alertas automáticas para errores críticos, cumple con RNF-02 (99.5% uptime) mediante detección proactiva de problemas."
+    ],
+    "mermaid_diagram": "graph TD\n    U[Usuario] -->|Accede| FE[Frontend Web]\n    FE -->|GET /alojamientos| BE[Backend API]\n    BE -->|Query| DB[(PostgreSQL)]\n    DB -->|Datos| BE\n    BE -->|JSON| FE\n    FE -->|Visualiza| SCR01[Listado Alojamientos]\n    U -->|Selecciona| SCR02[Detalles Alojamiento]\n    SCR02 -->|GET /disponibilidad| BE\n    BE -->|Query| CACHE[Redis Cache]\n    CACHE -->|Disponibilidad| BE\n    BE -->|JSON| FE\n    FE -->|Muestra| SCR03[Calendario]\n    U -->|Selecciona Fechas| SCR04[Formulario 5-Pasos]\n    SCR04 -->|POST /reservas| BE\n    BE -->|Valida| BE\n    BE -->|INSERT| DB\n    U -->|Confirma Datos| SCR05[Pasarela BOLD]\n    SCR05 -->|POST /pagos| BE\n    BE -->|Webhook| BOLD[BOLD API]\n    BOLD -->|Confirmación| BE\n    BE -->|Actualiza| DB\n    BE -->|Envía| MAIL[SendGrid]\n    MAIL -->|Correo Confirmación| U\n    BE -->|Webhook| QUEUE[Redis Queue]\n    QUEUE -->|Job| WORKER[Worker Email]\n    WORKER -->|Envía TRA| U\n    ADM[Administrador] -->|Accede| FE\n    FE -->|GET /admin/reservas| BE\n    BE -->|Query| DB\n    DB -->|Datos| BE\n    BE -->|JSON| FE\n    FE -->|Muestra| SCR06[Panel Admin]\n    OTA[OTAs: Airbnb/Booking/Expedia] -->|Webhook| BE\n    BE -->|Sincroniza| DB\n    BE -->|Notifica| FE\n    FE -->|Actualiza| SCR03",
+    "db_schema": [
+      {
+        "table": "alojamientos",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "descripcion",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "ubicacion",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "tipo",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "capacidad_maxima",
+            "type": "INTEGER",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "precio_base_noche",
+            "type": "DECIMAL(10,2)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "amenidades",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "politica_cancelacion",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "duracion_minima_noches",
+            "type": "INTEGER",
+            "constraints": "DEFAULT 1"
+          },
+          {
+            "name": "sede_id",
+            "type": "UUID",
+            "constraints": "FK -> sedes.id"
+          },
+          {
+            "name": "activo",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT true"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "alojamientos.sede_id FK -> sedes.id"
+        ]
+      },
+      {
+        "table": "sedes",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL UNIQUE"
+          },
+          {
+            "name": "ubicacion",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "telefono",
+            "type": "VARCHAR(20)",
+            "constraints": ""
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR(255)",
+            "constraints": ""
+          },
+          {
+            "name": "activa",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT true"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": []
+      },
+      {
+        "table": "clientes",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "nombre_completo",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL UNIQUE"
+          },
+          {
+            "name": "telefono",
+            "type": "VARCHAR(20)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "pais",
+            "type": "VARCHAR(100)",
+            "constraints": ""
+          },
+          {
+            "name": "documento_identidad",
+            "type": "VARCHAR(50)",
+            "constraints": ""
+          },
+          {
+            "name": "documento_identidad_encriptado",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "preferencias",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "canal_origen",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'directo'"
+          },
+          {
+            "name": "id_externo_ota",
+            "type": "VARCHAR(255)",
+            "constraints": ""
+          },
+          {
+            "name": "activo",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT true"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": []
+      },
+      {
+        "table": "reservas",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "numero_reserva",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL UNIQUE"
+          },
+          {
+            "name": "alojamiento_id",
+            "type": "UUID",
+            "constraints": "FK -> alojamientos.id NOT NULL"
+          },
+          {
+            "name": "cliente_id",
+            "type": "UUID",
+            "constraints": "FK -> clientes.id NOT NULL"
+          },
+          {
+            "name": "fecha_checkin",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "fecha_checkout",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "cantidad_noches",
+            "type": "INTEGER",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "cantidad_huespedes",
+            "type": "INTEGER",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "precio_total",
+            "type": "DECIMAL(10,2)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "precio_base",
+            "type": "DECIMAL(10,2)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "impuestos",
+            "type": "DECIMAL(10,2)",
+            "constraints": "DEFAULT 0"
+          },
+          {
+            "name": "servicios_adicionales",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'pendiente_pago'"
+          },
+          {
+            "name": "canal",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'directo'"
+          },
+          {
+            "name": "id_externo_ota",
+            "type": "VARCHAR(255)",
+            "constraints": ""
+          },
+          {
+            "name": "notas_internas",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "formulario_tra_enviado",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT false"
+          },
+          {
+            "name": "enlace_tra",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "reservas.alojamiento_id FK -> alojamientos.id",
+          "reservas.cliente_id FK -> clientes.id"
+        ]
+      },
+      {
+        "table": "disponibilidad",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "alojamiento_id",
+            "type": "UUID",
+            "constraints": "FK -> alojamientos.id NOT NULL"
+          },
+          {
+            "name": "fecha",
+            "type": "DATE",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "disponible",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT true"
+          },
+          {
+            "name": "reserva_id",
+            "type": "UUID",
+            "constraints": "FK -> reservas.id"
+          },
+          {
+            "name": "canal_origen",
+            "type": "VARCHAR(50)",
+            "constraints": ""
+          },
+          {
+            "name": "ultima_sincronizacion",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "disponibilidad.alojamiento_id FK -> alojamientos.id",
+          "disponibilidad.reserva_id FK -> reservas.id"
+        ]
+      },
+      {
+        "table": "transacciones_pago",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "reserva_id",
+            "type": "UUID",
+            "constraints": "FK -> reservas.id NOT NULL UNIQUE"
+          },
+          {
+            "name": "monto",
+            "type": "DECIMAL(10,2)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "moneda",
+            "type": "VARCHAR(3)",
+            "constraints": "DEFAULT 'COP'"
+          },
+          {
+            "name": "metodo_pago",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "id_transaccion_bold",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL UNIQUE"
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'pendiente'"
+          },
+          {
+            "name": "respuesta_bold",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "fecha_procesamiento",
+            "type": "TIMESTAMP",
+            "constraints": ""
+          },
+          {
+            "name": "intentos",
+            "type": "INTEGER",
+            "constraints": "DEFAULT 1"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "transacciones_pago.reserva_id FK -> reservas.id"
+        ]
+      },
+      {
+        "table": "usuarios_admin",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL UNIQUE"
+          },
+          {
+            "name": "password_hash",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "rol",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'admin'"
+          },
+          {
+            "name": "sede_id",
+            "type": "UUID",
+            "constraints": "FK -> sedes.id"
+          },
+          {
+            "name": "activo",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT true"
+          },
+          {
+            "name": "ultimo_acceso",
+            "type": "TIMESTAMP",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "usuarios_admin.sede_id FK -> sedes.id"
+        ]
+      },
+      {
+        "table": "logs_auditorias",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "constraints": "FK -> usuarios_admin.id"
+          },
+          {
+            "name": "entidad",
+            "type": "VARCHAR(100)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "entidad_id",
+            "type": "UUID",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "accion",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "datos_anteriores",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "datos_nuevos",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "ip_origen",
+            "type": "VARCHAR(45)",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "logs_auditorias.usuario_id FK -> usuarios_admin.id"
+        ]
+      },
+      {
+        "table": "logs_correos",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "reserva_id",
+            "type": "UUID",
+            "constraints": "FK -> reservas.id"
+          },
+          {
+            "name": "tipo_correo",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "destinatario",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "asunto",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "estado_envio",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'pendiente'"
+          },
+          {
+            "name": "intentos",
+            "type": "INTEGER",
+            "constraints": "DEFAULT 0"
+          },
+          {
+            "name": "respuesta_sendgrid",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "fecha_envio",
+            "type": "TIMESTAMP",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "logs_correos.reserva_id FK -> reservas.id"
+        ]
+      },
+      {
+        "table": "sincronizaciones_ota",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "alojamiento_id",
+            "type": "UUID",
+            "constraints": "FK -> alojamientos.id NOT NULL"
+          },
+          {
+            "name": "canal_ota",
+            "type": "VARCHAR(50)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "id_externo_ota",
+            "type": "VARCHAR(255)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "ultima_sincronizacion",
+            "type": "TIMESTAMP",
+            "constraints": ""
+          },
+          {
+            "name": "estado_sincronizacion",
+            "type": "VARCHAR(50)",
+            "constraints": "DEFAULT 'activa'"
+          },
+          {
+            "name": "proxima_sincronizacion",
+            "type": "TIMESTAMP",
+            "constraints": ""
+          },
+          {
+            "name": "errores_recientes",
+            "type": "JSONB",
+            "constraints": ""
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "sincronizaciones_ota.alojamiento_id FK -> alojamientos.id"
+        ]
+      },
+      {
+        "table": "imagenes_alojamientos",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "constraints": "PK"
+          },
+          {
+            "name": "alojamiento_id",
+            "type": "UUID",
+            "constraints": "FK -> alojamientos.id NOT NULL"
+          },
+          {
+            "name": "url_s3",
+            "type": "TEXT",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "url_thumbnail",
+            "type": "TEXT",
+            "constraints": ""
+          },
+          {
+            "name": "orden",
+            "type": "INTEGER",
+            "constraints": "DEFAULT 0"
+          },
+          {
+            "name": "es_principal",
+            "type": "BOOLEAN",
+            "constraints": "DEFAULT false"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "constraints": "DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "relations": [
+          "imagenes_alojamientos.alojamiento_id FK -> alojamientos.id"
+        ]
+      }
+    ],
+    "api_contract": [
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/alojamientos",
+        "rf_ref": "RF-01",
+        "auth_required": false,
+        "request_body": {},
+        "query_params": {
+          "ubicacion": "string",
+          "tipo": "string",
+          "precio_min": "number",
+          "precio_max": "number",
+          "capacidad": "number",
+          "pagina": "number",
+          "limite": "number"
+        },
+        "response_200": {
+          "data": [
+            {
+              "id": "UUID",
+              "nombre": "string",
+              "descripcion": "string",
+              "precio_base_noche": "number",
+              "capacidad_maxima": "number",
+              "imagen_principal": "string",
+              "rating": "number",
+              "cantidad_resenas": "number"
+            }
+          ],
+          "total": "number",
+          "pagina": "number"
+        },
+        "errors": [
+          "400 Bad Request",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/alojamientos/:id",
+        "rf_ref": "RF-01",
+        "auth_required": false,
+        "request_body": {},
+        "response_200": {
+          "id": "UUID",
+          "nombre": "string",
+          "descripcion": "string",
+          "ubicacion": "string",
+          "tipo": "string",
+          "capacidad_maxima": "number",
+          "precio_base_noche": "number",
+          "amenidades": "object",
+          "politica_cancelacion": "string",
+          "imagenes": [
+            {
+              "url": "string",
+              "es_principal": "boolean"
+            }
+          ],
+          "resenas": [
+            {
+              "cliente": "string",
+              "calificacion": "number",
+              "comentario": "string"
+            }
+          ],
+          "coordenadas": {
+            "lat": "number",
+            "lng": "number"
+          }
+        },
+        "errors": [
+          "404 Not Found",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/alojamientos/:id/disponibilidad",
+        "rf_ref": "RF-02, RF-07",
+        "auth_required": false,
+        "request_body": {},
+        "query_params": {
+          "fecha_inicio": "YYYY-MM-DD",
+          "fecha_fin": "YYYY-MM-DD"
+        },
+        "response_200": {
+          "alojamiento_id": "UUID",
+          "disponibilidad": [
+            {
+              "fecha": "YYYY-MM-DD",
+              "disponible": "boolean",
+              "precio_noche": "number"
+            }
+          ],
+          "ultima_actualizacion": "ISO8601"
+        },
+        "errors": [
+          "400 Bad Request",
+          "404 Not Found",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/reservas",
+        "rf_ref": "RF-03",
+        "auth_required": false,
+        "request_body": {
+          "alojamiento_id": "UUID",
+          "fecha_checkin": "YYYY-MM-DD",
+          "fecha_checkout": "YYYY-MM-DD",
+          "cliente": {
+            "nombre_completo": "string",
+            "email": "string",
+            "telefono": "string",
+            "pais": "string"
+          },
+          "cantidad_huespedes": "number",
+          "servicios_adicionales": [
+            {
+              "nombre": "string",
+              "precio": "number"
+            }
+          ]
+        },
+        "response_200": {
+          "id": "UUID",
+          "numero_reserva": "string",
+          "estado": "pendiente_pago",
+          "precio_total": "number",
+          "desglose": {
+            "precio_base": "number",
+            "impuestos": "number",
+            "servicios_adicionales": "number"
+          }
+        },
+        "errors": [
+          "400 Bad Request",
+          "409 Conflict (fechas no disponibles)",
+          "422 Unprocessable Entity"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/reservas/:id",
+        "rf_ref": "RF-03",
+        "auth_required": false,
+        "request_body": {},
+        "response_200": {
+          "id": "UUID",
+          "numero_reserva": "string",
+          "alojamiento": {
+            "id": "UUID",
+            "nombre": "string"
+          },
+          "cliente": {
+            "nombre": "string",
+            "email": "string",
+            "telefono": "string"
+          },
+          "fecha_checkin": "YYYY-MM-DD",
+          "fecha_checkout": "YYYY-MM-DD",
+          "cantidad_huespedes": "number",
+          "precio_total": "number",
+          "estado": "string",
+          "enlace_tra": "string"
+        },
+        "errors": [
+          "404 Not Found",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/pagos",
+        "rf_ref": "RF-04",
+        "auth_required": false,
+        "request_body": {
+          "reserva_id": "UUID",
+          "monto": "number",
+          "metodo_pago": "string",
+          "token_bold": "string"
+        },
+        "response_200": {
+          "id": "UUID",
+          "reserva_id": "UUID",
+          "estado": "procesando",
+          "id_transaccion_bold": "string"
+        },
+        "errors": [
+          "400 Bad Request",
+          "402 Payment Required",
+          "422 Unprocessable Entity"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/webhooks/bold/confirmacion",
+        "rf_ref": "RF-04, RF-05, RF-09",
+        "auth_required": true,
+        "request_body": {
+          "id_transaccion": "string",
+          "estado": "string",
+          "monto": "number",
+          "referencia_reserva": "string",
+          "timestamp": "ISO8601"
+        },
+        "response_200": {
+          "recibido": "boolean",
+          "reserva_id": "UUID",
+          "estado_actualizado": "string"
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/webhooks/ota/sincronizacion",
+        "rf_ref": "RF-07",
+        "auth_required": true,
+        "request_body": {
+          "canal_ota": "string",
+          "alojamiento_id_externo": "string",
+          "evento": "string",
+          "datos": "object"
+        },
+        "response_200": {
+          "recibido": "boolean",
+          "alojamiento_id": "UUID",
+          "disponibilidad_actualizada": "boolean"
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "404 Not Found"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/admin/reservas",
+        "rf_ref": "RF-06",
+        "auth_required": true,
+        "request_body": {},
+        "query_params": {
+          "estado": "string",
+          "alojamiento_id": "UUID",
+          "fecha_inicio": "YYYY-MM-DD",
+          "fecha_fin": "YYYY-MM-DD",
+          "canal": "string",
+          "pagina": "number"
+        },
+        "response_200": {
+          "data": [
+            {
+              "id": "UUID",
+              "numero_reserva": "string",
+              "alojamiento": {
+                "id": "UUID",
+                "nombre": "string"
+              },
+              "cliente": {
+                "nombre": "string",
+                "email": "string",
+                "telefono": "string"
+              },
+              "fecha_checkin": "YYYY-MM-DD",
+              "fecha_checkout": "YYYY-MM-DD",
+              "estado": "string",
+              "canal": "string",
+              "precio_total": "number"
+            }
+          ],
+          "total": "number"
+        },
+        "errors": [
+          "401 Unauthorized",
+          "403 Forbidden",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/admin/calendario",
+        "rf_ref": "RF-06, RF-07",
+        "auth_required": true,
+        "request_body": {},
+        "query_params": {
+          "mes": "number",
+          "anio": "number",
+          "sede_id": "UUID"
+        },
+        "response_200": {
+          "mes": "number",
+          "anio": "number",
+          "reservas": [
+            {
+              "id": "UUID",
+              "alojamiento_id": "UUID",
+              "fecha_checkin": "YYYY-MM-DD",
+              "fecha_checkout": "YYYY-MM-DD",
+              "estado": "string",
+              "canal": "string",
+              "cliente_nombre": "string"
+            }
+          ],
+          "ultima_sincronizacion": "ISO8601"
+        },
+        "errors": [
+          "401 Unauthorized",
+          "403 Forbidden"
+        ]
+      },
+      {
+        "method": "PUT",
+        "endpoint": "/api/v1/admin/reservas/:id",
+        "rf_ref": "RF-06",
+        "auth_required": true,
+        "request_body": {
+          "estado": "string",
+          "notas_internas": "string"
+        },
+        "response_200": {
+          "id": "UUID",
+          "estado": "string",
+          "updated_at": "ISO8601"
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "404 Not Found"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/admin/sincronizar-otas",
+        "rf_ref": "RF-07",
+        "auth_required": true,
+        "request_body": {
+          "alojamiento_id": "UUID"
+        },
+        "response_200": {
+          "sincronizacion_iniciada": "boolean",
+          "alojamiento_id": "UUID",
+          "proxima_sincronizacion": "ISO8601"
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "500 Internal Server Error"
+        ]
+      },
+      {
+        "method": "GET",
+        "endpoint": "/api/v1/admin/clientes/:id",
+        "rf_ref": "RF-08",
+        "auth_required": true,
+        "request_body": {},
+        "response_200": {
+          "id": "UUID",
+          "nombre_completo": "string",
+          "email": "string",
+          "telefono": "string",
+          "pais": "string",
+          "reservas": [
+            {
+              "id": "UUID",
+              "numero_reserva": "string",
+              "alojamiento": "string",
+              "fecha_checkin": "YYYY-MM-DD",
+              "fecha_checkout": "YYYY-MM-DD",
+              "estado": "string"
+            }
+          ],
+          "total_reservas": "number",
+          "gasto_total": "number"
+        },
+        "errors": [
+          "401 Unauthorized",
+          "404 Not Found"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/admin/reenviar-confirmacion",
+        "rf_ref": "RF-09",
+        "auth_required": true,
+        "request_body": {
+          "reserva_id": "UUID"
+        },
+        "response_200": {
+          "reserva_id": "UUID",
+          "correo_enviado": "boolean",
+          "destinatario": "string"
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized",
+          "404 Not Found"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/admin/login",
+        "rf_ref": "RF-06",
+        "auth_required": false,
+        "request_body": {
+          "email": "string",
+          "password": "string"
+        },
+        "response_200": {
+          "token": "string",
+          "usuario": {
+            "id": "UUID",
+            "nombre": "string",
+            "email": "string",
+            "rol": "string"
+          }
+        },
+        "errors": [
+          "400 Bad Request",
+          "401 Unauthorized"
+        ]
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/v1/admin/logout",
+        "rf_ref": "RF-06",
+        "auth_required": true,
+        "request_body": {},
+        "response_200": {
+          "logout": "boolean"
+        },
+        "errors": [
+          "401 Unauthorized"
+        ]
+      }
+    ],
+    "completed": true
   },
   "scrum": {
-    "epics": [],
-    "user_stories": [],
-    "backlog": [],
-    "tasks": [],
-    "acceptance_criteria": [],
-    "approved": false
+    "epics": [
+      "Portal público de visualización y reserva de alojamientos",
+      "Motor de pagos y procesamiento de transacciones",
+      "Panel administrativo y gestión de reservas",
+      "Sincronización en tiempo real y prevención de overbooking",
+      "Automatización de confirmaciones y documentos TRA"
+    ],
+    "user_stories": [
+      "Como visitante, quiero ver alojamientos disponibles con detalles, para elegir dónde alojarme",
+      "Como cliente, quiero seleccionar fechas y reservar directamente, para asegurar mi hospedaje",
+      "Como cliente, quiero pagar en línea con BOLD, para completar mi reserva de forma segura",
+      "Como administrador, quiero ver todas las reservas en calendario, para gestionar ocupación",
+      "Como sistema, quiero sincronizar disponibilidad en tiempo real, para evitar overbooking",
+      "Como cliente, quiero recibir confirmación por email, para tener constancia de mi reserva",
+      "Como administrador, quiero acceder con OAuth2, para proteger datos sensibles",
+      "Como cliente, quiero recibir formulario TRA automático, para cumplir requisitos legales"
+    ],
+    "backlog": [
+      "Implementar API REST de alojamientos con filtros y búsqueda",
+      "Desarrollar componentes React de galería de imágenes y detalles",
+      "Crear motor de disponibilidad con consulta en tiempo real a Redis",
+      "Integrar pasarela BOLD con manejo de errores y reintentos",
+      "Implementar flujo de checkout con captura de datos del cliente",
+      "Desarrollar panel admin con vista de calendario de reservas",
+      "Configurar colas de jobs (Bull/RabbitMQ) para envío de emails y TRA",
+      "Implementar autenticación JWT + OAuth2 para admin",
+      "Configurar PostgreSQL con replicación y backups automáticos",
+      "Desplegar en AWS ECS con CloudFront y monitoreo en Sentry"
+    ],
+    "tasks": [
+      "Diseñar esquema de BD: tablas alojamientos, reservas, clientes, pagos",
+      "Crear endpoints GET /alojamientos, POST /reservas, GET /disponibilidad",
+      "Implementar validación de fechas y prevención de conflictos",
+      "Integrar SDK BOLD y manejar webhooks de confirmación de pago",
+      "Desarrollar template de email de confirmación y formulario TRA",
+      "Crear dashboard admin con React Query para sincronización",
+      "Configurar Redis para caché de disponibilidad con TTL",
+      "Implementar autenticación JWT con refresh tokens",
+      "Configurar GitHub Actions para tests y deploy automático",
+      "Documentar API con Swagger y guía de deployment"
+    ],
+    "acceptance_criteria": [
+      "Dado un cliente en portal, Cuando busca alojamientos, Entonces ve listado con disponibilidad actualizada",
+      "Dado un cliente seleccionando fechas, Cuando intenta reservar, Entonces se valida disponibilidad en tiempo real",
+      "Dado un pago procesado en BOLD, Cuando se confirma, Entonces se genera reserva y se envía email",
+      "Dado un administrador autenticado, Cuando accede al panel, Entonces ve calendario con todas las reservas",
+      "Dado dos clientes reservando simultáneamente, Cuando ambos seleccionan mismas fechas, Entonces solo uno obtiene confirmación",
+      "Dado una reserva exitosa, Cuando se completa pago, Entonces se envía formulario TRA en 5 minutos",
+      "Dado un error en pago, Cuando falla transacción, Entonces se reintenta 3 veces y se notifica al cliente",
+      "Dado acceso al panel admin, Cuando usuario no tiene OAuth2, Entonces se rechaza con 401 Unauthorized"
+    ],
+    "approved": true
   },
   "spec": {
     "open_spec_files": [],
@@ -601,20 +1863,30 @@
   "iteration_count": 0,
   "max_iterations": 5,
   "human_approved": true,
-  "last_reviewed_agent": "design",
+  "last_reviewed_agent": "",
   "cost_tracker": {
     "requirements": {
-      "input_tokens": 1360,
-      "output_tokens": 3429,
-      "cost_usd": 0.055515
+      "input_tokens": 3020,
+      "output_tokens": 3098,
+      "cost_usd": 0.05553
     },
     "design": {
-      "input_tokens": 2834,
-      "output_tokens": 14867,
-      "cost_usd": 0.231507
+      "input_tokens": 1883,
+      "output_tokens": 8503,
+      "cost_usd": 0.133194
+    },
+    "architecture": {
+      "input_tokens": 8148,
+      "output_tokens": 9665,
+      "cost_usd": 0.169419
+    },
+    "scrum": {
+      "input_tokens": 761,
+      "output_tokens": 1019,
+      "cost_usd": 0.017568
     }
   },
-  "total_cost_usd": 0.287022,
-  "_completed_agent": "architecture",
-  "_saved_at": "2026-03-03T19:13:41.432142"
+  "total_cost_usd": 0.375711,
+  "_completed_agent": "scrum",
+  "_saved_at": "2026-03-03T23:05:10.893710"
 }

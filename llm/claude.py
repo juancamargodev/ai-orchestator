@@ -64,30 +64,46 @@ class ClaudeClient(LLMClient):
     def __init__(self, client):
         self.client = client
 
-    def invoke(self, *, system: str, user: str) -> tuple[dict, dict]:
+    def _call(self, system: str, user: str):
+        """Llama a la API y valida truncamiento."""
         resp = self.client.messages.create(
-            model="claude-haiku-4-5-20251001", #"claude-sonnet-4-5"
+            model="claude-haiku-4-5-20251001",
             max_tokens=16000,
             system=system,
             messages=[{"role": "user", "content": user}],
             temperature=0,
         )
-
-        # Detectar truncamiento ANTES de parsear
         if resp.stop_reason == "max_tokens":
             raise ValueError(
                 f"Respuesta truncada por max_tokens. "
                 f"Output tokens: {resp.usage.output_tokens}. "
                 f"Reducir prompt o límites de concisión."
             )
+        return resp
 
+    def _usage(self, resp) -> dict:
+        input_tokens = resp.usage.input_tokens
+        output_tokens = resp.usage.output_tokens
+        cost = (input_tokens * INPUT_COST_PER_TOKEN) + (output_tokens * OUTPUT_COST_PER_TOKEN)
+        return {"input_tokens": input_tokens, "output_tokens": output_tokens, "cost_usd": round(cost, 6)}
+
+    def invoke_text(self, key: str, *, system: str, user: str) -> tuple[dict, dict]:
+        """
+        Invoca el LLM y retorna el texto crudo sin parsear JSON.
+        Útil para respuestas con markdown largo que romperían el JSON.
+        """
+        resp = self._call(system, user)
+        raw = resp.content[0].text.strip()
+        return {key: raw}, self._usage(resp)
+
+    def invoke(self, *, system: str, user: str) -> tuple[dict, dict]:
+        resp = self._call(system, user)
         raw = resp.content[0].text
         clean = _extract_json(raw)
 
         try:
             data = json.loads(clean)
         except json.JSONDecodeError as e:
-            # Mostrar contexto del error para debugging
             pos = e.pos
             snippet = clean[max(0, pos-100):pos+100]
             raise ValueError(
@@ -96,14 +112,4 @@ class ClaudeClient(LLMClient):
                 f"Error original: {e}"
             )
 
-        input_tokens  = resp.usage.input_tokens
-        output_tokens = resp.usage.output_tokens
-        cost = (input_tokens * INPUT_COST_PER_TOKEN) + (output_tokens * OUTPUT_COST_PER_TOKEN)
-
-        usage = {
-            "input_tokens":  input_tokens,
-            "output_tokens": output_tokens,
-            "cost_usd":      round(cost, 6),
-        }
-
-        return data, usage
+        return data, self._usage(resp)
